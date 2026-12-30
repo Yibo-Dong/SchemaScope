@@ -1,0 +1,426 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F021",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon ordering/limit/window cases; route to the existing ordering-limit guard family instead of accepting rerun_passed_unattributed-style residuals."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F055",
+    "target_class": "case_aggregate_else_boundary",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "NEQ"
+    ],
+    "reason": "Clean replay residual for VeriEQL CASE aggregate parser behavior; extend the existing CASE aggregate guard family to the parser-error manifestation."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F055",
+    "target_class": "case_aggregate_else_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "NEQ"
+    ],
+    "reason": "Clean replay residual for VeriEQL CASE aggregate semantic behavior; route to the existing CASE aggregate guard family."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F063",
+    "target_class": "window_order_direction",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window ORDER direction behavior; extend the existing window order-direction guard family."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F064",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "semantic_template",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window-frame aggregation behavior; extend the existing window-frame guard family."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0004-window_frame_boundary",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "semantic_template",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Clean replay residual for QED window-frame boundary behavior; extend the located QED guard to the clean replay status."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0009-is_predicate_numeric_truthiness",
+    "target_class": "is_predicate_numeric_truthiness",
+    "failure_class": "crash",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "is_false",
+      "is_true",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for QED IS-predicate numeric truthiness crashes; extend the located QED guard to the clean replay signature."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0011-ordering_limit_position",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Clean replay residual for QED ordering/limit/window behavior; extend the located QED guard to the clean replay signature."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0012-window_rank_filter",
+    "target_class": "window_rank_filter",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Clean replay residual for QED window-rank filter behavior; extend the located QED guard to the clean replay signature."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0033-polygon-set_intersect_except",
+    "target_class": "set_intersect_except",
+    "failure_class": "crash",
+    "features": [
+      "bag",
+      "except",
+      "intersect",
+      "semantic_template",
+      "set_operation"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon INTERSECT/EXCEPT crashes; extend the located set-operation guard to the semantic-template signature."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0033-polygon-set_intersect_except",
+    "target_class": "set_intersect_except",
+    "failure_class": "crash",
+    "features": [
+      "except",
+      "set_operation"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon EXCEPT crashes; extend the located set-operation guard to the compact signature."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0039-polygon-window_order_direction",
+    "target_class": "window_order_direction",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window order-direction behavior; extend the located residual guard to the compact signature."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0041-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window partition/frame behavior; extend the located residual guard."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0042-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation_sum",
+      "constraint",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon constrained SUM window-frame behavior; extend the located residual guard."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0042-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "constraint",
+      "window",
+      "window_over",
+      "window_partition"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon constrained window-partition behavior; extend the located residual guard."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0043-polygon-window_rank_filter",
+    "target_class": "window_rank_filter",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window-rank filter behavior; extend the located residual guard."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0044-polygon-window_rank_partition_boundary",
+    "target_class": "window_rank_partition_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon window-rank partition behavior; extend the located residual guard."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "CRG-0001-polygon-scalar-string-normalization",
+    "target_class": "scalar_string_normalization",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "predicate_logic",
+      "scalar_expression",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual replacing a rerun_passed_unattributed/string-normalization residual with an explicit guard family."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "CRG-0002-polygon-string-concat-function-projection",
+    "target_class": "string_concat_function_projection",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "concat_function",
+      "null",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon string CONCAT projection behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "CRG-0003-polygon-subquery-null-logic",
+    "target_class": "subquery_null_logic",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "subquery"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for Polygon scalar subquery aggregate NULL logic crashes; replaces rerun_passed_unattributed residuals with an explicit guard family."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "CRG-0004-polygon-temporal-literal-scalar-projection",
+    "target_class": "temporal_literal_scalar_projection",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "literal_constant",
+      "scalar_expression",
+      "semantic_template",
+      "temporal_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay did not reproduce the legacy source-fix result for Polygon temporal literal scalar projections under constraints; route the clean residual to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0005-verieql-count-nullif-boundary",
+    "target_class": "count_nullif_boundary",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL COUNT/NULLIF parser behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0006-verieql-mysql-conditionals",
+    "target_class": "mysql_conditionals",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "mysql_conditional",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL MySQL conditional parser behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0007-verieql-not-in-nullable-subquery-boundary",
+    "target_class": "not_in_nullable_subquery_boundary",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "exists",
+      "in_subquery",
+      "null",
+      "predicate_logic",
+      "semantic_template",
+      "subquery"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL NOT IN nullable subquery parser behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0008-verieql-nullif-expression-encoding",
+    "target_class": "nullif_expression_encoding",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "null",
+      "nullif",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL NULLIF expression encoding parser behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0009-verieql-scalar-string-normalization",
+    "target_class": "scalar_string_normalization",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "predicate_logic",
+      "scalar_expression",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL scalar string normalization parser behavior; route to an explicit guard family."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "CRG-0010-verieql-string-concat-function-projection",
+    "target_class": "string_concat_function_projection",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "concat_function",
+      "null",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "Clean replay residual for VeriEQL string CONCAT projection parser behavior; route to an explicit guard family."
+  }
+]

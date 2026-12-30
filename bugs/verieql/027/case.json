@@ -1,0 +1,95 @@
+{
+  "example_id": "verieql/027",
+  "checker": "veriEQL",
+  "family_id": "027_verieql_not_column_operand_dispatch",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_not_column_numeric_truthiness_boundary_009__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE (1 = 1) AND NOT (id)",
+      "SELECT id FROM T WHERE (1 = 1) AND (id) = 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "not_column_numeric_truthiness",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "semantic_template",
+      "where"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "exception_type": "UnknownColumnError"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The encoder parsed a bare column name under NOT one character at a time. The patch dispatches the operand as one expression.",
+  "patch": "patches/027_verieql_not_column_operand_dispatch.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "example_id": "polygon/022",
+  "checker": "polygon",
+  "family_id": "022_polygon_limit_zero_empty_result",
+  "kind": "source_patch",
+  "case": {
+    "id": "atomic_eq_limit_zero_empty_s001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, val, aux, info FROM T WHERE (id >= 0) AND (id >= 0) ORDER BY id LIMIT 0",
+      "SELECT id, val, aux, info FROM T WHERE (id >= 0) AND (id >= 0) AND 1 = 0 ORDER BY id"
+    ],
+    "dialect": "mysql",
+    "target_class": "ordering_limit_position",
+    "features": [
+      "ordering_limit",
+      "predicate_logic"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "LIMIT 0 must return an empty result. The encoder deletes every output tuple. The parser change carries the limit even without ORDER BY.",
+  "patch": "patches/022_polygon_limit_zero_empty_result.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

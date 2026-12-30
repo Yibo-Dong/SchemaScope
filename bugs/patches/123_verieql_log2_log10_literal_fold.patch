@@ -1,0 +1,17 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1734,6 +1734,14 @@
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FLog()
+                     return expression
++                case 'log2' | 'log10':
++                    if isinstance(operands, NumericType) and operands > 0:
++                        result = math.log2(operands) if operator == 'log2' else math.log10(operands)
++                        if result.is_integer():
++                            return FDigits(int(result))
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FNumericScalar(operator)
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

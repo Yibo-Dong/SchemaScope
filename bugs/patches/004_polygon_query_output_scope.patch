@@ -1,0 +1,31 @@
+--- a/polygon/visitors/query_encoder.py
++++ b/polygon/visitors/query_encoder.py
+@@ -30,6 +30,10 @@
+         self.query_initialized = False
+         self.outer_tuple_id = outer_tuple_id
+ 
++    def _scope_table(self, table: TableSchema) -> TableSchema:
++        table.scope = self.env.curr_query_id
++        return table
++
+     def visit_Query(self, node: Query) -> Tuple[TableSchema, TableSchema]:
+         if not node.initialized:
+             initializer = Initializer(self.env)
+@@ -53,14 +57,17 @@
+         # 2. WHERE
+         if node.where_clause is not None:
+             self.output_table = node.where_clause.accept(self)
++            self._scope_table(self.output_table)
+ 
+         # 3. GROUP BY / HAVING
+         if node.group_by_clause is not None:
+             node.group_by_clause.ctx['select_list'] = node.select_clause.target_list
+             self.output_table = node.group_by_clause.accept(self)
++            self._scope_table(self.output_table)
+ 
+         # 4. SELECT
+         self.output_table = node.select_clause.accept(self)
++        self._scope_table(self.output_table)
+ 
+         # 5. ORDER BY
+         # if node.order_by_clause is not None:

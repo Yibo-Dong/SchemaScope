@@ -1,0 +1,32 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -263,6 +263,29 @@
+     if node.operator == 'json_quote':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             return Int(visitor.env.string_hash(json.dumps(node.args[0].value))), Bool(False)
++    if node.operator == 'conv':
++        if (
++                len(node.args) == 3 and
++                all(isinstance(arg, Literal) for arg in node.args) and
++                isinstance(node.args[1].value, int) and isinstance(node.args[2].value, int)
++        ):
++            value, from_base, to_base = node.args[0].value, node.args[1].value, node.args[2].value
++            if not 2 <= from_base <= 36 or not 2 <= to_base <= 36:
++                return Int(0), Bool(True)
++            try:
++                number = int(str(value), from_base)
++            except ValueError:
++                return Int(0), Bool(True)
++            alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
++            if number == 0:
++                converted = '0'
++            else:
++                digits = []
++                while number:
++                    number, digit = divmod(number, to_base)
++                    digits.append(alphabet[digit])
++                converted = ''.join(reversed(digits))
++            return Int(visitor.env.string_hash(converted)), Bool(False)
+     return None
+ 
+ 

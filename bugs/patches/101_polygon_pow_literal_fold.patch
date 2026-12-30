@@ -1,0 +1,15 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -335,6 +335,12 @@
+ 
+ 
+ def _literal_numeric_function(node):
++    if node.operator in ['pow', 'power']:
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int | float) for arg in node.args):
++            result = node.args[0].value ** node.args[1].value
++            if isinstance(result, float) and not result.is_integer():
++                return None
++            return Int(int(result)), Bool(False)
+     if len(node.args) != 1 or not isinstance(node.args[0], Literal):
+         return None
+     value = node.args[0].value

@@ -1,0 +1,11 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -352,7 +352,7 @@
+                     lhs_null,
+                     And([
+                         Not(lhs_null),
+-                        Not(val),
++                        val,
+                         Or([rhs_null for _, rhs_null in exp_pairs])
+                     ])
+                 ])

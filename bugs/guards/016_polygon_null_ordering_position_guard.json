@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F041",
+    "target_class": "null_ordering_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "Polygon paper claims ascending OrderBy, but current QueryEncoder has ORDER BY disabled in this path. The earlier FOrderBy enablement trial errored, so this ORDER BY/null-position family is guarded separately."
+  }
+]

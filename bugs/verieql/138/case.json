@@ -1,0 +1,95 @@
+{
+  "example_id": "verieql/138",
+  "checker": "veriEQL",
+  "family_id": "138_verieql_logical_numeric_constant_operand",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_not_zero_numeric_literal_truthiness_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE (1 = 1) AND NOT 0",
+      "SELECT id FROM T WHERE (1 = 1)"
+    ],
+    "dialect": "mysql",
+    "target_class": "not_numeric_literal_truthiness",
+    "features": [
+      "boolean_not",
+      "numeric_literal",
+      "semantic_template",
+      "where"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "exception_type": "AttributeError"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "Implementation logic bug",
+  "rationale": "Numeric literals passed directly into Boolean AND or OR caused a type error. The patch applies numeric truth conversion.",
+  "patch": "patches/138_verieql_logical_numeric_constant_operand.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "example_id": "verieql/012-alt",
+  "checker": "veriEQL",
+  "family_id": "012_verieql_base_table_optional_cardinality",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_group_by_constant_empty_boundary__constant_null_003__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(*) FROM T GROUP BY 1 + 0",
+      "SELECT COUNT(*) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "group_by_constant_empty_boundary",
+    "features": [
+      "aggregation",
+      "grouping",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1,
+    "witness": {
+      "tables": {
+        "T": []
+      }
+    },
+    "q1_result": [],
+    "q2_result": [
+      [
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "Implementation logic bug",
+  "rationale": "Remove the assertion that forces every symbolic tuple to be present. It defeats the intended upper bound on cardinality.",
+  "patch": "patches/012_verieql_base_table_optional_cardinality.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

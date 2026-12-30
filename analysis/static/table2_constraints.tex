@@ -1,0 +1,38 @@
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
+\toprule
+\textbf{Constraint type} &
+\textbf{SQL example} &
+\textbf{Polygon} &
+\textbf{VeriEQL} &
+\textbf{QED} \\
+\midrule
+Value domain
+& \parbox[t]{\linewidth}{\texttt{CHECK (val IN}\\\texttt{(-1, 0, 1))}}
+& \texttt{enum} constraint for \texttt{val}
+& \texttt{in} on \texttt{T.val}; NULL-aware disjunction when nullable
+& SQL \texttt{CHECK} accepted but not propagated to proofs \\
+Nullability
+& \parbox[t]{\linewidth}{\texttt{id INT NOT NULL}\\\texttt{val INT NULL}}
+& \texttt{not\_null} on \texttt{id}; \texttt{val} nullable
+& \texttt{not\_null} on \texttt{T.id}; no non-null fact for \texttt{T.val}
+& Same SQL declarations \\
+Primary key
+& \texttt{PRIMARY KEY (id)}
+& \texttt{PKeys} and {\texttt{primary}} on \texttt{id}
+& \texttt{primary} on \texttt{T.id} (unique, non-NULL)
+& SQL \texttt{PRIMARY KEY} \\
+\midrule
+Foreign key
+& \parbox[t]{\linewidth}{\texttt{FOREIGN KEY (fk)}\\\texttt{REFERENCES Parent(pk)}}
+& \texttt{eq} on referencing and referenced columns
+& \texttt{foreign} relating \texttt{Child.fk} to \texttt{Parent.pk}
+& Parent-existence predicate in constraint IR \\
+Nullable foreign key
+& \texttt{fk INT NULL}
+& NULL-aware \texttt{eq} encoding
+& {NULL-or-parent-existence formula in \texttt{DBMS\_facts}}
+& NULL-or-parent-existence predicate in constraint IR \\
+\bottomrule
+\end{tabular}

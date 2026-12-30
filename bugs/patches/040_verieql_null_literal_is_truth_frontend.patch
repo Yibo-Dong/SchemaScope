@@ -1,0 +1,20 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -933,6 +933,8 @@
+                     expression.uninterpreted_func = FRound(*operands[1:])
+                     return expression
+                 case 'exists':
++                    if operands in [IS_TRUE, IS_FALSE]:
++                        return FDigits(1)
+                     if isinstance(operands, NumericType):
+                         return FDigits(1)
+                     elif operands == {'null': None}:  # NULL is not NULL = False
+@@ -942,6 +944,8 @@
+                             raise NotSupportedError('EXISTS')
+                         return FIsNotNullPredicate(self.parse_expression(operands, ctx, **kwargs))
+                 case 'missing' | 'isnull':
++                    if operands in [IS_TRUE, IS_FALSE]:
++                        return FDigits(0)
+                     if isinstance(operands, NumericType):
+                         return FDigits(0)
+                     elif operands == {'null': None}:  # NULL is NULL = True

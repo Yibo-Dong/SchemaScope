@@ -1,0 +1,30 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -210,6 +210,17 @@
+                         return base64.b64decode(literal_values[0], validate=True).decode()
+                     except (ValueError, UnicodeDecodeError):
+                         return FNull()
++            case 'insert':
++                if (
++                        len(literal_values) == 4 and isinstance(literal_values[0], str) and
++                        isinstance(literal_values[1], int) and isinstance(literal_values[2], int) and
++                        isinstance(literal_values[3], str)
++                ):
++                    value, pos, length, replacement = literal_values
++                    if pos <= 0 or pos > len(value):
++                        return value
++                    start = pos - 1
++                    return value[:start] + replacement + value[start + length:]
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -1605,7 +1616,8 @@
+                      'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+-                     'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64':
++                     'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
++                     'insert':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

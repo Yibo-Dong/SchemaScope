@@ -1,0 +1,54 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -14,6 +14,22 @@
+ 
+ IS_TRUE = "__SQL_IS_TRUE__"
+ IS_FALSE = "__SQL_IS_FALSE__"
++
++
++def _literal_mysql_div(node):
++    if len(node.args) != 2 or not all(isinstance(arg, Literal) for arg in node.args):
++        raise NotImplementedError("MySQL / may produce DECIMAL values; Polygon only has an Int division encoding")
++    lhs, rhs = node.args[0].value, node.args[1].value
++    if lhs is None or rhs is None:
++        return Int(0), Bool(True)
++    if not isinstance(lhs, int | float) or not isinstance(rhs, int | float):
++        raise NotImplementedError("MySQL / over non-numeric literals")
++    if rhs == 0:
++        return Int(0), Bool(True)
++    quotient = lhs / rhs
++    if isinstance(quotient, float) and not quotient.is_integer():
++        raise NotImplementedError("MySQL / produced a non-integer DECIMAL result")
++    return Int(int(quotient)), Bool(False)
+ 
+ 
+ def Max(args):
+@@ -214,6 +230,8 @@
+         return CaseWhen(0)
+ 
+     def visit_Expression(self, node):
++        if node.operator == 'div':
++            return _literal_mysql_div(node)
+         if node.operator in ['like', 'not_like']:
+             if len(node.args) != 2 or not isinstance(node.args[1], Literal) or \
+                     not isinstance(node.args[1].value, str) or \
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -8,7 +8,7 @@
+ 
+ from polygon.ast.expressions.operator import Operator
+ from polygon.variables import Variable
+-from polygon.visitors.expression_encoder import ExpressionEncoder
++from polygon.visitors.expression_encoder import ExpressionEncoder, _literal_mysql_div
+ 
+ 
+ def GroupMax(args):
+@@ -214,6 +214,8 @@
+         return CaseWhen(0)
+ 
+     def visit_Expression(self, node):
++        if node.operator == 'div':
++            return _literal_mysql_div(node)
+         if isinstance(node.operator_callable, Operator):
+             args = [arg.accept(self) for arg in node.args]
+             vals = [val for val, _ in args]

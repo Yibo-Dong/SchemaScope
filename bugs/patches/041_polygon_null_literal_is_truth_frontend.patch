@@ -1,0 +1,20 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -272,6 +272,8 @@
+             else:
+                 raise NotImplementedError
+         elif node.operator == 'is_null' or node.operator == 'isnull':
++            if isinstance(node.args[0], Attribute) and node.args[0].name.upper() in [IS_TRUE, IS_FALSE]:
++                return Bool(False), Bool(False)
+             if isinstance(node.args[0], Query):
+                 from polygon.visitors.query_encoder import QueryEncoder
+ 
+@@ -286,6 +288,8 @@
+                 _, null = node.args[0].accept(self)
+                 return null, Bool(False)
+         elif node.operator == 'is_not_null':
++            if isinstance(node.args[0], Attribute) and node.args[0].name.upper() in [IS_TRUE, IS_FALSE]:
++                return Bool(True), Bool(False)
+             if isinstance(node.args[0], Query):
+                 from polygon.visitors.query_encoder import QueryEncoder
+ 

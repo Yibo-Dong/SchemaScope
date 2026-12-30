@@ -1,0 +1,24 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -343,19 +343,13 @@
+         where_clause = None
+         if 'where' in query:
+             where_clause = self.parse_filter(query['where'])
+-        # use of HAVING clause without a GROUP BY clause -> filter
+-        if 'having' in query and 'groupby' not in query:
+-            if where_clause is None:
+-                where_clause = self.parse_filter(query['having'])
+-            else:
+-                second_where_clause = self.parse_filter(query['having'])
+-                where_clause.predicate = Expression(operator='and', args=[where_clause.predicate, second_where_clause.predicate])
+-
+         group_by_clause = None
+         if 'groupby' in query:
+             group_by_clause = self.parse_group_by(query['groupby'])
+             if 'having' in query:
+                 group_by_clause.having = self.parse_expression(query['having'])
++        elif 'having' in query:
++            group_by_clause = GroupBy([], having=self.parse_expression(query['having']))
+ 
+         order_by_clause = None
+         if 'orderby' in query:

@@ -1,0 +1,11 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -586,7 +586,7 @@
+                 else:
+                     filer_cond = self.visit(curr_tuple.condition)(prev_tuple.SORT)
+                     if is_int(filer_cond.VALUE):
+-                        filer_cond.VALUE = BoolVal(not Z3_EQ(filer_cond.VALUE, Z3_0))
++                        filer_cond.VALUE = filer_cond.VALUE != Z3_0
+                     if is_true(filer_cond.NULL):
+                         premise.append(Z3_FALSE)
+                     elif is_false(filer_cond.NULL):

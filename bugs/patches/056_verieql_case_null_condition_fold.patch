@@ -1,0 +1,39 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -832,6 +832,15 @@
+         return agg_cls(self.scope, operator, expr, distinct=distinct, **kwargs)
+ 
+     def parse_expression(self, expr, ctx: Context, **kwargs):
++        def _constant_case_condition(condition):
++            if condition is True:
++                return True
++            if condition is False or condition == {'null': None}:
++                return False
++            if isinstance(condition, NumericType):
++                return condition != 0
++            return None
++
+         if isinstance(expr, FAttribute | ArithRef | FExpression):
+             return expr
+         elif isinstance(expr, bool):
+@@ -969,7 +978,10 @@
+                     for clause in operands:
+                         if isinstance(clause, Dict) and \
+                                 clause.get('when', None) is not None and clause.get('then', None) is not None:
+-                            if clause['when'] == True:
++                            constant_condition = _constant_case_condition(clause['when'])
++                            if constant_condition is False:
++                                continue
++                            if constant_condition is True:
+                                 clauses.append(clause['then'])
+                                 break
+ 
+@@ -980,6 +992,8 @@
+                     if len(clauses) % 2 == 0:
+                         clauses.append(FNull())  # No else clause, add NULL by default
+                     if len(clauses) == 1:
++                        if isinstance(clauses[0], FAttribute | ArithRef | FExpression | FNull):
++                            return clauses[0]
+                         return self.parse_expression(clauses[0], ctx, **kwargs)
+                     else:
+                         return FCasePredicate(clauses)

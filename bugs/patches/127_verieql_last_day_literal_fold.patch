@@ -1,0 +1,23 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1764,6 +1764,20 @@
+                     expression = expr[0]
+                     expression.uninterpreted_func = FNumericScalar(operator, *expr[1:])
+                     return expression
++                case 'last_day':
++                    if isinstance(operands, dict) and set(operands) == {'date'} and isinstance(operands['date'], dict):
++                        date_operand = operands['date']
++                        if set(date_operand) == {'date'}:
++                            year, month, _ = [int(part) for part in date_operand['date'].split('-')]
++                            if month == 12:
++                                next_month = datetime.date(year + 1, 1, 1)
++                            else:
++                                next_month = datetime.date(year, month + 1, 1)
++                            last_day = next_month - datetime.timedelta(days=1)
++                            return self.parse_expression({'date': {'date': last_day.isoformat()}}, ctx, **kwargs)
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FTemporalExtract(operator)
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

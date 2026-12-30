@@ -1,0 +1,20 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1398,6 +1398,17 @@
+                         expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression
+                 case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second':
++                    if isinstance(operands, dict) and set(operands) == {'date'} and isinstance(operands['date'], dict):
++                        date_operand = operands['date']
++                        if set(date_operand) == {'date'}:
++                            year, month, day = [int(part) for part in date_operand['date'].split('-')]
++                            match operator:
++                                case 'year':
++                                    return FDigits(year)
++                                case 'month':
++                                    return FDigits(month)
++                                case 'day' | 'dayofmonth':
++                                    return FDigits(day)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression

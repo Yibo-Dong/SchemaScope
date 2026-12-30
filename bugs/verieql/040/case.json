@@ -1,0 +1,96 @@
+{
+  "example_id": "verieql/040",
+  "checker": "veriEQL",
+  "family_id": "040_verieql_null_literal_is_truth_frontend",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_null_literal_is_truth_predicate_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE NULL IS TRUE",
+      "SELECT id FROM T WHERE NULL IS TRUE"
+    ],
+    "dialect": "mysql",
+    "target_class": "null_literal_is_truth_predicate",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "null_literal",
+      "semantic_template",
+      "where"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "exception_type": "UnknownColumnError"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The encoder failed on IS TRUE and related tests applied to NULL. The patch handles these literal truth tests directly.",
+  "patch": "patches/040_verieql_null_literal_is_truth_frontend.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

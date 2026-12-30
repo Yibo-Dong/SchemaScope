@@ -1,0 +1,14 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F015_residual",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "id_is_not_null_filter",
+      "ordering_limit"
+    ],
+    "statuses": [],
+    "reason": "Current-state retest resolves the ordering_limit_position family except the duplicated id IS NOT NULL filter variant. Pair-id guarded to avoid masking fixed cases."
+  }
+]

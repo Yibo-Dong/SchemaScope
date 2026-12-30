@@ -1,0 +1,133 @@
+{
+  "example_id": "qed/QG-0011",
+  "checker": "qed",
+  "family_id": "QG-0011-ordering_limit_position",
+  "kind": "guard",
+  "case": {
+    "id": "atomic_neq_window_row_number_order_direction_s001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, val, ROW_NUMBER() OVER (ORDER BY val ASC, id ASC) AS rn FROM T WHERE (id >= 0) AND (id >= 0)",
+      "SELECT id, val, ROW_NUMBER() OVER (ORDER BY val DESC, id DESC) AS rn FROM T WHERE (id >= 0) AND (id >= 0)"
+    ],
+    "dialect": "mysql",
+    "target_class": "ordering_limit_position",
+    "features": [
+      "ordering_limit",
+      "window"
+    ]
+  },
+  "certification": {
+    "instances_checked": 74,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        2
+      ]
+    ],
+    "q2_result": [
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        0,
+        -1,
+        2
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The compared row positions depend on the window ordering direction, absent from the encoded operator.",
+  "guard": "guards/023_qed_residual_scope_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

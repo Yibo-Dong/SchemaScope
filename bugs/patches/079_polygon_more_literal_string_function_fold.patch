@@ -1,0 +1,84 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -99,6 +99,57 @@
+             else:
+                 value = value[start:]
+             return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'left':
++        if (
++                len(node.args) == 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            return Int(visitor.env.string_hash(node.args[0].value[:node.args[1].value])), Bool(False)
++    if node.operator == 'right':
++        if (
++                len(node.args) == 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            return Int(visitor.env.string_hash(node.args[0].value[-node.args[1].value:])), Bool(False)
++    if node.operator == 'repeat':
++        if (
++                len(node.args) == 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            return Int(visitor.env.string_hash(node.args[0].value * node.args[1].value)), Bool(False)
++    if node.operator == 'reverse':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(visitor.env.string_hash(node.args[0].value[::-1])), Bool(False)
++    if node.operator in ['trim', 'ltrim', 'rtrim']:
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = node.args[0].value
++            if node.operator == 'trim':
++                value = value.strip()
++            elif node.operator == 'ltrim':
++                value = value.lstrip()
++            else:
++                value = value.rstrip()
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator in ['ascii', 'ord']:
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = node.args[0].value
++            return Int(ord(value[0]) if value else 0), Bool(False)
++    if node.operator == 'hex':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            return Int(visitor.env.string_hash(format(node.args[0].value, 'X'))), Bool(False)
++    if node.operator == 'unhex':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            try:
++                value = bytes.fromhex(node.args[0].value).decode('latin1')
++            except ValueError:
++                return Int(0), Bool(True)
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'space':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            return Int(visitor.env.string_hash(' ' * node.args[0].value)), Bool(False)
+     return None
+ 
+ 
+@@ -601,6 +652,9 @@
+             return self.env.underapproximator.encode(node.operator, cell, node.args[1].value)
+         else:
+             # function
++            literal_string_result = _literal_string_function(node, self)
++            if literal_string_result is not None:
++                return literal_string_result
+ 
+             if node.operator == 'abs':
+                 val, null = node.args[0].accept(self)
+@@ -866,11 +920,11 @@
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+                 raise NotImplementedError(repr(node))
+-            if node.operator in ['trim', 'ltrim', 'rtrim']:
+-                return node.args[0].accept(self)
+             literal_string_result = _literal_string_function(node, self)
+             if literal_string_result is not None:
+                 return literal_string_result
++            if node.operator in ['trim', 'ltrim', 'rtrim']:
++                return node.args[0].accept(self)
+             # print(self.table)
+             raise NotImplementedError(repr(node))
+ 

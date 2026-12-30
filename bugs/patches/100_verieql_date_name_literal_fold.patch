@@ -1,0 +1,22 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1645,7 +1645,7 @@
+                         expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression
+                 case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second' | \
+-                     'quarter' | 'dayofyear' | 'weekday' | 'dayofweek':
++                     'quarter' | 'dayofyear' | 'weekday' | 'dayofweek' | 'dayname' | 'monthname':
+                     if isinstance(operands, dict) and set(operands) == {'date'} and isinstance(operands['date'], dict):
+                         date_operand = operands['date']
+                         if set(date_operand) == {'date'}:
+@@ -1666,6 +1666,10 @@
+                                     return FDigits(value.weekday())
+                                 case 'dayofweek':
+                                     return FDigits((value.weekday() + 1) % 7 + 1)
++                                case 'dayname':
++                                    return self.parse_expression({'literal': value.strftime('%A')}, ctx, **kwargs)
++                                case 'monthname':
++                                    return self.parse_expression({'literal': value.strftime('%B')}, ctx, **kwargs)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression

@@ -1,0 +1,19 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -173,6 +173,16 @@
+                         return parts.index(literal_values[0]) + 1
+                     except ValueError:
+                         return 0
++            case 'bin':
++                if len(literal_values) == 1 and isinstance(literal_values[0], int):
++                    return format(literal_values[0], 'b')
++            case 'oct':
++                if len(literal_values) == 1 and isinstance(literal_values[0], int):
++                    return format(literal_values[0], 'o')
++            case 'quote':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    value = literal_values[0].replace("\\", "\\\\").replace("'", "\\'")
++                    return f"'{value}'"
+     except (TypeError, ValueError):
+         return None
+     return None

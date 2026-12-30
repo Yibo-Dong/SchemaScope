@@ -1,0 +1,28 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -221,6 +221,16 @@
+                         return value
+                     start = pos - 1
+                     return value[:start] + replacement + value[start + length:]
++            case 'make_set':
++                if len(literal_values) >= 2 and isinstance(literal_values[0], int):
++                    bits = literal_values[0]
++                    selected = []
++                    for idx, value in enumerate(literal_values[1:]):
++                        if not isinstance(value, str):
++                            return None
++                        if bits & (1 << idx):
++                            selected.append(value)
++                    return ','.join(selected)
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -1617,7 +1627,7 @@
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+                      'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
+-                     'insert':
++                     'insert' | 'make_set':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

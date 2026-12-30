@@ -1,0 +1,71 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F021",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "EQ",
+      "ERROR",
+      "NEQ"
+    ],
+    "reason": "Polygon with mo-sql-parsing 11 now gives a definite wrong answer on these cases. The guard matches this status as well as earlier errors."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F063",
+    "target_class": "window_order_direction",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ",
+      "ERROR",
+      "NEQ"
+    ],
+    "reason": "Polygon with mo-sql-parsing 11 now gives a definite wrong answer on these cases. The guard matches this status as well as earlier errors."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F064",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "semantic_template",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "EQ",
+      "ERROR",
+      "NEQ"
+    ],
+    "reason": "Polygon with mo-sql-parsing 11 now gives a definite wrong answer on these cases. The guard matches this status as well as earlier errors."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0042-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation_sum",
+      "constraint",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "EQ",
+      "ERROR",
+      "NEQ"
+    ],
+    "reason": "Polygon with mo-sql-parsing 11 now gives a definite wrong answer on these cases. The guard matches this status as well as earlier errors."
+  }
+]

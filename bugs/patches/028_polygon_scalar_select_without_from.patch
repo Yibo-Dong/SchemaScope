@@ -1,0 +1,51 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -338,7 +338,7 @@
+             return UnionAST(queries, allow_duplicates=True, alias=alias)
+         else:
+             raise NotImplementedError
+-        from_clause = self.parse_from(query['from'])
++        from_clause = self.parse_from(query['from']) if 'from' in query else None
+ 
+         where_clause = None
+         if 'where' in query:
+--- a/polygon/visitors/initializer.py
++++ b/polygon/visitors/initializer.py
+@@ -23,7 +23,7 @@
+         # Query order of execution:
+ 
+         # 1. FROM
+-        nodes = node.from_clause.accept(self)
++        nodes = [] if node.from_clause is None else node.from_clause.accept(self)
+ 
+         # 2. WHERE
+         if node.where_clause is not None:
+--- a/polygon/visitors/query_encoder.py
++++ b/polygon/visitors/query_encoder.py
+@@ -19,7 +19,7 @@
+ from polygon.formulas.union import FUnion
+ from polygon.schemas import TableSchema
+ from polygon.smt.ast import Bool, Deleted
+-from polygon.utils import copy_group_by_mapping
++from polygon.utils import copy_group_by_mapping, create_empty_table
+ from polygon.visitors.initializer import Initializer
+ 
+ 
+@@ -52,7 +52,16 @@
+         # Query order of execution:
+ 
+         # 1. FROM
+-        self.output_table = node.from_clause.accept(self)
++        if node.from_clause is None:
++            self.output_table = create_empty_table(1, 0, self.env)
++            self.output_table.lineage = "Scanned from implicit singleton"
++            self.env.db.add_table(self.output_table)
++            self.env.formulas.append(
++                Deleted(self.output_table.table_id, 0) == Bool(False),
++                label='no_from_singleton'
++            )
++        else:
++            self.output_table = node.from_clause.accept(self)
+ 
+         # 2. WHERE
+         if node.where_clause is not None:

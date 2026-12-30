@@ -1,0 +1,94 @@
+{
+  "example_id": "polygon/007",
+  "checker": "polygon",
+  "family_id": "007_polygon_concat_null_propagation",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_string_concat_function_projection__null_propagation_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT CONCAT(info, NULL) FROM T",
+      "SELECT NULL FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "string_concat_function_projection",
+    "features": [
+      "concat_function",
+      "null",
+      "semantic_template",
+      "string_function"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "CONCAT must propagate a literal NULL argument to its result.",
+  "patch": "patches/007_polygon_concat_null_propagation.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

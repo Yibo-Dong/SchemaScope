@@ -1,0 +1,20 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1796,6 +1796,17 @@
+                     expression = self.parse_expression(operands[1], ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operands[0])
+                     return expression
++                case 'makedate':
++                    if (
++                            isinstance(operands, list) and len(operands) == 2 and
++                            all(isinstance(opd, int) for opd in operands)
++                    ):
++                        value = datetime.date(operands[0], 1, 1) + datetime.timedelta(days=operands[1] - 1)
++                        return self.parse_expression({'date': {'date': value.isoformat()}}, ctx, **kwargs)
++                    expr = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
++                    expression = expr[0]
++                    expression.uninterpreted_func = FTemporalExtract(operator, *expr[1:])
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

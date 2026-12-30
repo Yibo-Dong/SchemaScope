@@ -1,0 +1,112 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1278,6 +1278,26 @@
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FLeft(*operands[1:])
+                     return expression
++                case 'floor':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FFloor()
++                    return expression
++                case 'ceil' | 'ceiling':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FCeil()
++                    return expression
++                case 'sqrt':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FSqrt()
++                    return expression
++                case 'log' | 'ln':
++                    if isinstance(operands, list):
++                        expression = self.parse_expression(operands[0], ctx, **kwargs)
++                        expression.uninterpreted_func = FLog(*operands[1:])
++                    else:
++                        expression = self.parse_expression(operands, ctx, **kwargs)
++                        expression.uninterpreted_func = FLog()
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -50,6 +50,10 @@
+     FUpper,
+     FLower,
+     FNumeric,
++    FFloor,
++    FCeil,
++    FSqrt,
++    FLog,
+     UninterFunctionType,
+ )
+ 
+@@ -76,6 +80,10 @@
+     'FUpper',
+     'FLower',
+     'FNumeric',
++    'FFloor',
++    'FCeil',
++    'FSqrt',
++    'FLog',
+     'UninterFunctionType',
+ 
+     'FInPredicate',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -11,6 +11,7 @@
+ from .length import FLength
+ from .lower import FLower
+ from .numeric import FNumeric
++from .numeric_funcs import FFloor, FCeil, FSqrt, FLog
+ from .round import FRound
+ from .string_funcs import FTrim, FSubstring, FReplace, FLeft
+ from .time import FTime
+@@ -22,7 +23,8 @@
+                       FRound | FTime | FDate | FTimestamp | FCast | \
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+                       FUpper | FLower | FLength | FTrim | FSubstring | \
+-                      FReplace | FLeft | FNumeric | FFloat
++                      FReplace | FLeft | FFloor | FCeil | FSqrt | FLog | \
++                      FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -44,5 +46,9 @@
+     'FUpper',
+     'FLower',
+     'FNumeric',
++    'FFloor',
++    'FCeil',
++    'FSqrt',
++    'FLog',
+     'UninterFunctionType',
+ ]
+--- /dev/null
++++ b/formulas/expressions/uniter_functions/numeric_funcs.py
+@@ -0,0 +1,26 @@
++from formulas import register_formula
++from formulas.expressions.uniter_functions.base_function import FUninterpretedFunction
++
++
++@register_formula('floor')
++class FFloor(FUninterpretedFunction):
++    def __init__(self):
++        super(FFloor, self).__init__(operands=['FLOOR'])
++
++
++@register_formula('ceil')
++class FCeil(FUninterpretedFunction):
++    def __init__(self):
++        super(FCeil, self).__init__(operands=['CEIL'])
++
++
++@register_formula('sqrt')
++class FSqrt(FUninterpretedFunction):
++    def __init__(self):
++        super(FSqrt, self).__init__(operands=['SQRT'])
++
++
++@register_formula('log')
++class FLog(FUninterpretedFunction):
++    def __init__(self, *params):
++        super(FLog, self).__init__(operands=['LOG', *params])

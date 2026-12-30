@@ -1,0 +1,13 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -674,6 +674,10 @@
+             if node.operator in ['floor', 'ceil', 'ceiling']:
+                 return node.args[0].accept(self)
+ 
++            if node.operator == 'sign':
++                val, null = node.args[0].accept(self)
++                return If(val > Int(0), Int(1), If(val < Int(0), Int(-1), Int(0))), null
++
+             # skipping operations in the outermost projection
+             # for TPC benchmarks
+             if node.operator == 'extract':

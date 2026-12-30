@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -992,6 +992,8 @@
+                 case 'nullif':
+                     # return NULL if operands are equal, else return the 1st operand
+                     operands = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
++                    if isinstance(operands[0], FNull):
++                        return FNull()
+                     return FNullIfPredicate(operands)
+                 case 'count':
+                     if isinstance(operands, int) or operands == '*':

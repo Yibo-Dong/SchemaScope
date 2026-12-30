@@ -1,0 +1,13 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -745,6 +745,10 @@
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+                 raise NotImplementedError(repr(node))
++            if node.operator in ['year', 'month', 'day', 'dayofmonth', 'hour', 'minute', 'second']:
++                if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++                    return Int(0), Bool(True)
++                raise NotImplementedError(repr(node))
+             if node.operator in ['trim', 'ltrim', 'rtrim']:
+                 return node.args[0].accept(self)
+             # print(self.table)

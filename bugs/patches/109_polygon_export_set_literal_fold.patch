@@ -1,0 +1,29 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -322,6 +322,26 @@
+                 if bits & (1 << idx):
+                     selected.append(arg.value)
+             return Int(visitor.env.string_hash(','.join(selected))), Bool(False)
++    if node.operator == 'export_set':
++        if (
++                3 <= len(node.args) <= 5 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, str) and
++                isinstance(node.args[2], Literal) and isinstance(node.args[2].value, str)
++        ):
++            bits, on, off = node.args[0].value, node.args[1].value, node.args[2].value
++            separator = ','
++            count = 64
++            if len(node.args) >= 4:
++                if not isinstance(node.args[3], Literal) or not isinstance(node.args[3].value, str):
++                    return None
++                separator = node.args[3].value
++            if len(node.args) == 5:
++                if not isinstance(node.args[4], Literal) or not isinstance(node.args[4].value, int):
++                    return None
++                count = node.args[4].value
++            result = separator.join(on if bits & (1 << idx) else off for idx in range(count))
++            return Int(visitor.env.string_hash(result)), Bool(False)
+     return None
+ 
+ 

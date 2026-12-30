@@ -1,0 +1,31 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1,5 +1,6 @@
+ import datetime
+ import functools
++import json
+ import time
+ 
+ from polygon.ast.expressions.attribute import Attribute
+@@ -710,6 +711,21 @@
+             # for TPC benchmarks
+             if node.operator == 'extract':
+                 return node.args[1].accept(self)
++            if node.operator == 'json_extract':
++                if len(node.args) == 2 and all(isinstance(arg, Literal) for arg in node.args):
++                    document, path = node.args[0].value, node.args[1].value
++                    if isinstance(document, str) and isinstance(path, str) and path.startswith('$.'):
++                        try:
++                            extracted = json.loads(document)[path[2:]]
++                        except (KeyError, TypeError, json.JSONDecodeError):
++                            return Int(0), Bool(True)
++                        if extracted is None:
++                            return Int(0), Bool(True)
++                        if isinstance(extracted, bool):
++                            return Int(int(extracted)), Bool(False)
++                        if isinstance(extracted, int):
++                            return Int(extracted), Bool(False)
++                raise NotImplementedError(repr(node))
+             if node.operator == 'concat':
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)

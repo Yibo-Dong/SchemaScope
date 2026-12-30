@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F018",
+    "target_class": "count_case_filter",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null"
+    ],
+    "statuses": [],
+    "reason": "polygon claims aggregation support, but returns spurious NEQ for COUNT(CASE WHEN p THEN 1 END) vs COUNT(*) with WHERE p filtered-count equivalences. Source-level root appears in aggregate/filter projection encoding and was not a small safe fix."
+  }
+]

@@ -1,0 +1,27 @@
+--- a/formulas/expressions/operator.py
++++ b/formulas/expressions/operator.py
+@@ -77,8 +77,8 @@
+     'cast': _Operator(abbr='cast', console='CAST', value=None),
+     'digit': _Operator(abbr='digit', console='Digits_', value=None),
+ 
+-    'eq!': _Operator(abbr='eq!', console='IS_DISTINCT_FROM', value=None),
+-    'ne!': _Operator(abbr='ne!', console='IS_NOT_DISTINCT_FROM', value=None),
++    'eq!': _Operator(abbr='eq!', console='IS_NOT_DISTINCT_FROM', value=None),
++    'ne!': _Operator(abbr='ne!', console='IS_DISTINCT_FROM', value=None),
+ }
+ 
+ 
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -188,9 +188,9 @@
+                         return operands[0]
+                     case 'ne!' | 'eq!':
+                         if formulas.operator == 'ne!':
++                            encode_func = encode_is_distinct_from
++                        else:
+                             encode_func = encode_is_not_distinct_from
+-                        else:
+-                            encode_func = encode_is_distinct_from
+                         if all(isinstance(opd.VALUE, ArithRef | NumericType) for opd in operands) \
+                                 or all(isinstance(opd.VALUE, BoolRef | bool) for opd in operands):
+                             # all operands are 1) numeric or 2) boolean

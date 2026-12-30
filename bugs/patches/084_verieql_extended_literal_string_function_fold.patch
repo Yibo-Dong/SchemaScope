@@ -1,0 +1,72 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -124,6 +124,55 @@
+             case 'space':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], NumericType):
+                     return ' ' * int(literal_values[0])
++            case 'lpad' | 'rpad':
++                if (
++                        len(literal_values) == 3 and
++                        isinstance(literal_values[0], str) and
++                        isinstance(literal_values[1], NumericType) and
++                        isinstance(literal_values[2], str)
++                ):
++                    value, length, pad = literal_values[0], int(literal_values[1]), literal_values[2]
++                    if pad == '':
++                        return FNull()
++                    if len(value) >= length:
++                        return value[:length]
++                    fill = (pad * ((length - len(value) + len(pad) - 1) // len(pad)))[:length - len(value)]
++                    return fill + value if operator == 'lpad' else value + fill
++            case 'replace':
++                if len(literal_values) == 3 and all(isinstance(value, str) for value in literal_values):
++                    return literal_values[0].replace(literal_values[1], literal_values[2])
++            case 'locate':
++                if (
++                        len(literal_values) in {2, 3} and
++                        isinstance(literal_values[0], str) and isinstance(literal_values[1], str)
++                ):
++                    start = int(literal_values[2]) - 1 if len(literal_values) == 3 and isinstance(literal_values[2], NumericType) else 0
++                    pos = literal_values[1].find(literal_values[0], start)
++                    return 0 if pos < 0 else pos + 1
++            case 'instr':
++                if len(literal_values) == 2 and all(isinstance(value, str) for value in literal_values):
++                    pos = literal_values[0].find(literal_values[1])
++                    return 0 if pos < 0 else pos + 1
++            case 'field':
++                if len(literal_values) >= 2:
++                    target = literal_values[0]
++                    for idx, value in enumerate(literal_values[1:], start=1):
++                        if target == value:
++                            return idx
++                    return 0
++            case 'elt':
++                if len(literal_values) >= 2 and isinstance(literal_values[0], NumericType):
++                    idx = int(literal_values[0])
++                    if idx < 1 or idx >= len(literal_values):
++                        return FNull()
++                    return literal_values[idx]
++            case 'find_in_set':
++                if len(literal_values) == 2 and all(isinstance(value, str) for value in literal_values):
++                    parts = literal_values[1].split(',')
++                    try:
++                        return parts.index(literal_values[0]) + 1
++                    except ValueError:
++                        return 0
+     except (TypeError, ValueError):
+         return None
+     return None
+@@ -1455,6 +1504,13 @@
+                     expression.uninterpreted_func = FSubstring(*operands[1:])
+                     return expression
+                 case 'replace':
++                    folded = _fold_literal_string_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FReplace(*operands[1:])
+                     return expression

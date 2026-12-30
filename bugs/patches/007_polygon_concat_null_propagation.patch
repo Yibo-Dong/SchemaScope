@@ -1,0 +1,15 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -622,7 +622,11 @@
+             # for TPC benchmarks
+             if node.operator == 'extract':
+                 return node.args[1].accept(self)
+-            if node.operator in ['concat', 'trim', 'ltrim', 'rtrim']:
++            if node.operator == 'concat':
++                if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++                    return Int(0), Bool(True)
++                return node.args[0].accept(self)
++            if node.operator in ['trim', 'ltrim', 'rtrim']:
+                 return node.args[0].accept(self)
+             # print(self.table)
+             raise NotImplementedError(repr(node))

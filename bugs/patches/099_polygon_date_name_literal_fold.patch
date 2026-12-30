@@ -1,0 +1,22 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1107,7 +1107,7 @@
+                 raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'year', 'month', 'day', 'dayofmonth', 'hour', 'minute', 'second',
+-                'quarter', 'dayofyear', 'weekday', 'dayofweek'
++                'quarter', 'dayofyear', 'weekday', 'dayofweek', 'dayname', 'monthname'
+             ]:
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+@@ -1127,6 +1127,10 @@
+                         return Int(value.weekday()), Bool(False)
+                     if node.operator == 'dayofweek':
+                         return Int((value.weekday() + 1) % 7 + 1), Bool(False)
++                    if node.operator == 'dayname':
++                        return Int(self.env.string_hash(value.strftime('%A'))), Bool(False)
++                    if node.operator == 'monthname':
++                        return Int(self.env.string_hash(value.strftime('%B'))), Bool(False)
+                 raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',

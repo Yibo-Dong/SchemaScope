@@ -1,0 +1,15 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1248,8 +1248,10 @@
+                 #     return FDecimal(*operands)
+                 # case  'varchar':
+                 #     return FVarchar(operands)
+-                # case  'upper':
+-                #     return FUpper(self.parse_expression(operands, ctx, **kwargs))
++                case 'lower' | 'upper':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FLower() if operator == 'lower' else FUpper()
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type

@@ -1,0 +1,117 @@
+{
+  "example_id": "qed/055",
+  "checker": "qed",
+  "family_id": "055_qed_count_nullable_null_semantics",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_group_count_nullable_boundary__sql_01__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT aux, COUNT(*) FROM T GROUP BY aux",
+      "SELECT aux, COUNT(val) FROM T GROUP BY aux"
+    ],
+    "dialect": "mysql",
+    "target_class": "group_count_nullable_boundary",
+    "features": [
+      "advanced_grouping",
+      "aggregation",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 5,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": null
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        0,
+        1
+      ]
+    ],
+    "q2_result": [
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "UNKNOWN",
+    "category": "Unresolved"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "COUNT(expr) and COUNT(DISTINCT expr) must exclude NULL arguments. The prover patch filters these inputs.",
+  "patch": "patches/055_qed_count_nullable_null_semantics.patch",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "unknown"
+  }
+}

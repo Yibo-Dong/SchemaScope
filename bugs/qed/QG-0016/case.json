@@ -1,0 +1,97 @@
+{
+  "example_id": "qed/QG-0016",
+  "checker": "qed",
+  "family_id": "QG-0016-left_join_pk_identity",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_left_join_pk_identity__context_derived_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT * FROM (SELECT T.id FROM T LEFT JOIN T AS T2 ON T.id = T2.id WHERE (T.id >= 0) AND (T.id >= 0)) AS d0 WHERE 1 = 1",
+      "SELECT * FROM (SELECT id FROM T WHERE (id >= 0) AND (id >= 0)) AS d0 WHERE 1 = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "left_join_pk_identity",
+    "features": [
+      "constraint",
+      "join",
+      "left_join",
+      "self_join",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "layer": "parser"
+  },
+  "patched": {
+    "status": "ERROR",
+    "category": "Crash",
+    "layer": "parser"
+  },
+  "family_label": "Frontend/parser gap",
+  "rationale": "The parser crashes on the catalog variant of a LEFT JOIN over a primary key. The guard distinguishes this feature combination.",
+  "guard": "guards/023_qed_residual_scope_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

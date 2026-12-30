@@ -1,0 +1,35 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -231,6 +231,23 @@
+                         if bits & (1 << idx):
+                             selected.append(value)
+                     return ','.join(selected)
++            case 'export_set':
++                if (
++                        3 <= len(literal_values) <= 5 and isinstance(literal_values[0], int) and
++                        isinstance(literal_values[1], str) and isinstance(literal_values[2], str)
++                ):
++                    bits, on, off = literal_values[0], literal_values[1], literal_values[2]
++                    separator = ','
++                    count = 64
++                    if len(literal_values) >= 4:
++                        if not isinstance(literal_values[3], str):
++                            return None
++                        separator = literal_values[3]
++                    if len(literal_values) == 5:
++                        if not isinstance(literal_values[4], int):
++                            return None
++                        count = literal_values[4]
++                    return separator.join(on if bits & (1 << idx) else off for idx in range(count))
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -1627,7 +1644,7 @@
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+                      'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
+-                     'insert' | 'make_set':
++                     'insert' | 'make_set' | 'export_set':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

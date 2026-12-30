@@ -1,0 +1,96 @@
+{
+  "example_id": "verieql/023",
+  "checker": "veriEQL",
+  "family_id": "023_verieql_is_predicate_numeric_truthiness",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_is_false_numeric_truthiness_boundary_009__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE (1 = 1) AND (id) IS FALSE",
+      "SELECT id FROM T WHERE (1 = 1) AND (id) = 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "is_predicate_numeric_truthiness",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "is_false",
+      "is_true",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Numeric IS FALSE and IS NOT TRUE require the MySQL truth conversion, including zero.",
+  "patch": "patches/023_verieql_is_predicate_numeric_truthiness.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

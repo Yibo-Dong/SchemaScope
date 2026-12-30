@@ -1,0 +1,141 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1287,6 +1287,15 @@
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FLeft(*operands[1:])
+                     return expression
++                case 'right' | 'reverse' | 'repeat' | 'lpad' | 'rpad' | \
++                     'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
++                     'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
++                     'elt' | 'field' | 'find_in_set' | 'instr' | 'locate':
++                    if not isinstance(operands, list):
++                        operands = [operands]
++                    expression = self.parse_expression(operands[0], ctx, **kwargs)
++                    expression.uninterpreted_func = FStringScalar(operator, *operands[1:])
++                    return expression
+                 case 'floor':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FFloor()
+@@ -1307,11 +1316,21 @@
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FLog()
+                     return expression
++                case 'sin' | 'cos' | 'tan' | 'sign' | 'degrees' | 'radians' | \
++                     'exp' | 'acos' | 'asin' | 'atan' | 'atan2' | 'cot':
++                    if isinstance(operands, list):
++                        expression = self.parse_expression(operands[0], ctx, **kwargs)
++                        expression.uninterpreted_func = FNumericScalar(operator, *operands[1:])
++                    else:
++                        expression = self.parse_expression(operands, ctx, **kwargs)
++                        expression.uninterpreted_func = FNumericScalar(operator)
++                    return expression
+                 case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression
+-                case 'json_extract' | 'json_unquote' | 'json_type' | 'json_valid':
++                case 'json_extract' | 'json_unquote' | 'json_type' | 'json_valid' | \
++                     'json_length' | 'json_quote':
+                     if isinstance(operands, list):
+                         expression = self.parse_expression(operands[0], ctx, **kwargs)
+                         expression.uninterpreted_func = FJsonScalar(operator, *operands[1:])
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -42,6 +42,7 @@
+     FSubstring,
+     FReplace,
+     FLeft,
++    FStringScalar,
+     FDouble,
+     FFloat,
+     FBoolean,
+@@ -54,6 +55,7 @@
+     FCeil,
+     FSqrt,
+     FLog,
++    FNumericScalar,
+     FTemporalExtract,
+     FJsonScalar,
+     UninterFunctionType,
+@@ -74,6 +76,7 @@
+     'FSubstring',
+     'FReplace',
+     'FLeft',
++    'FStringScalar',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+@@ -86,6 +89,7 @@
+     'FCeil',
+     'FSqrt',
+     'FLog',
++    'FNumericScalar',
+     'FTemporalExtract',
+     'FJsonScalar',
+     'UninterFunctionType',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -12,9 +12,9 @@
+ from .length import FLength
+ from .lower import FLower
+ from .numeric import FNumeric
+-from .numeric_funcs import FFloor, FCeil, FSqrt, FLog
++from .numeric_funcs import FFloor, FCeil, FSqrt, FLog, FNumericScalar
+ from .round import FRound
+-from .string_funcs import FTrim, FSubstring, FReplace, FLeft
++from .string_funcs import FTrim, FSubstring, FReplace, FLeft, FStringScalar
+ from .temporal_funcs import FTemporalExtract
+ from .time import FTime
+ from .timestamp import FTimestamp
+@@ -25,8 +25,9 @@
+                       FRound | FTime | FDate | FTimestamp | FCast | \
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+                       FUpper | FLower | FLength | FTrim | FSubstring | \
+-                      FReplace | FLeft | FFloor | FCeil | FSqrt | FLog | \
+-                      FTemporalExtract | FJsonScalar | FNumeric | FFloat
++                      FReplace | FLeft | FStringScalar | FFloor | FCeil | \
++                      FSqrt | FLog | FNumericScalar | FTemporalExtract | \
++                      FJsonScalar | FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -40,6 +41,7 @@
+     'FSubstring',
+     'FReplace',
+     'FLeft',
++    'FStringScalar',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+@@ -52,6 +54,7 @@
+     'FCeil',
+     'FSqrt',
+     'FLog',
++    'FNumericScalar',
+     'FTemporalExtract',
+     'FJsonScalar',
+     'UninterFunctionType',
+--- a/formulas/expressions/uniter_functions/numeric_funcs.py
++++ b/formulas/expressions/uniter_functions/numeric_funcs.py
+@@ -24,3 +24,9 @@
+ class FLog(FUninterpretedFunction):
+     def __init__(self, *params):
+         super(FLog, self).__init__(operands=['LOG', *params])
++
++
++@register_formula('numeric_scalar')
++class FNumericScalar(FUninterpretedFunction):
++    def __init__(self, func_name, *params):
++        super(FNumericScalar, self).__init__(operands=[str(func_name).upper(), *params])
+--- a/formulas/expressions/uniter_functions/string_funcs.py
++++ b/formulas/expressions/uniter_functions/string_funcs.py
+@@ -24,3 +24,9 @@
+ class FLeft(FUninterpretedFunction):
+     def __init__(self, *params):
+         super(FLeft, self).__init__(operands=['LEFT', *params])
++
++
++@register_formula('string_scalar')
++class FStringScalar(FUninterpretedFunction):
++    def __init__(self, func_name, *params):
++        super(FStringScalar, self).__init__(operands=[str(func_name).upper(), *params])

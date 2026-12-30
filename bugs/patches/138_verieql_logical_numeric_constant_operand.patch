@@ -1,0 +1,12 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1919,6 +1919,9 @@
+                             (isinstance(operands, dict) and len(operands) == 1):
+                         operands = [operands]
+                     operands = [self.parse_expression(0 if is_literal(opd) else opd, ctx, **kwargs) for opd in operands]
++                    if operator in ('and', 'or') and operands and all(isinstance(opd, FDigits) for opd in operands):
++                        truth = [opd.value != 0 for opd in operands]
++                        return FDigits(int(all(truth) if operator == 'and' else any(truth)))
+                     return eval_operation(FOperator(operator), operands)
+                 case 'neq' | 'eq':
+                     # NAME IS TRUE => {'eq': ['NAME', True]}

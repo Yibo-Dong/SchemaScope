@@ -1,0 +1,19 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1298,6 +1298,16 @@
+                     first = datetime.date(1000, 1, 1)
+                     return Int((last_day - first).days), Bool(False)
+                 raise NotImplementedError(repr(node))
++            if node.operator == 'makedate':
++                if (
++                        len(node.args) == 2 and
++                        isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int) and
++                        isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++                ):
++                    value = datetime.date(node.args[0].value, 1, 1) + datetime.timedelta(days=node.args[1].value - 1)
++                    first = datetime.date(1000, 1, 1)
++                    return Int((value - first).days), Bool(False)
++                raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',
+                 'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex', 'space'

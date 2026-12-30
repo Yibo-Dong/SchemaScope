@@ -1,0 +1,26 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1196,7 +1196,14 @@
+                             expr = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
+                         if isinstance(expr[1], FInteger | FNumeric | FFloat | FDouble):
+                             return expr[0]
++                        if isinstance(expr[1], FVarchar):
++                            expr[0].uninterpreted_func = expr[1]
++                            return expr[0]
+                         return FCast(*expr)
++                case 'convert':
++                    if isinstance(operands, list) and len(operands) == 2 and isinstance(operands[1], str):
++                        operands = [operands[0], {operands[1].lower(): {}}]
++                    return self.parse_expression({'cast': operands}, ctx, **kwargs)
+                 case 'integer' | 'bigint':
+                     return FInteger()
+                 case 'numeric':
+@@ -1207,6 +1214,8 @@
+                     return FFloat()
+                 case 'double' | 'double_precision':
+                     return FDouble()
++                case 'char' | 'varchar':
++                    return FVarchar(operator)
+                 # case 'time':
+                 #     expr = self.parse_expression(operands, ctx, **kwargs)
+                 #     expr.uninterpreted_func = FTime()

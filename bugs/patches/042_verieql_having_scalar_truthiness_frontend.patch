@@ -1,0 +1,35 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1944,6 +1944,8 @@
+             clauses = clauses['name']['SETS']
+         if isinstance(clauses, Dict):
+             clauses = [clauses]
++        elif not isinstance(clauses, list):
++            clauses = [clauses]
+ 
+         # ignore literal
+         for idx, clause in enumerate(clauses):
+@@ -1995,16 +1997,17 @@
+ 
+                 _f(having_clause)
+                 if having_clause is not None and not isinstance(having_clause, FExpression):
+-                    if having_clause.EXPR is None:
++                    having_expr = getattr(having_clause, 'EXPR', None)
++                    if isinstance(having_clause, FAttribute) and having_expr is not None:
++                        having_clause = FIsTruePredicate(having_expr)
++                    else:
+                         having_clause = FIsTruePredicate(having_clause)
+-                    else:
+-                        having_clause = FIsTruePredicate(having_clause.EXPR)
+                 return having_clause
+ 
+-            if isinstance(parsed_clauses, FAttribute):
++            if isinstance(parsed_clauses, list):
++                return _simplify_having_clause(parsed_clauses[0])
++            else:
+                 return _simplify_having_clause(parsed_clauses)
+-            else:
+-                return _simplify_having_clause(parsed_clauses[0])
+         elif order_by:
+             new_clauses = []
+             for clause, clause_sort in zip(parsed_clauses, clauses):

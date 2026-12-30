@@ -1,0 +1,23 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -453,6 +453,20 @@
+             if isinstance(result, float) and not result.is_integer():
+                 return None
+             return Int(int(result)), Bool(False)
++    if node.operator in ['period_add', 'period_diff']:
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int) for arg in node.args):
++            def period_to_months(period):
++                year, month = divmod(period, 100)
++                return year * 12 + month - 1
++
++            def months_to_period(months):
++                year, month = divmod(months, 12)
++                return year * 100 + month + 1
++
++            lhs, rhs = node.args[0].value, node.args[1].value
++            if node.operator == 'period_add':
++                return Int(months_to_period(period_to_months(lhs) + rhs)), Bool(False)
++            return Int(period_to_months(lhs) - period_to_months(rhs)), Bool(False)
+     if len(node.args) != 1 or not isinstance(node.args[0], Literal):
+         return None
+     value = node.args[0].value

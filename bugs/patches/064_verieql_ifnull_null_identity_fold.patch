@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1006,6 +1006,8 @@
+                         raise NotSupportedError('IFNULL contains a table.')
+                     if isinstance(cond_clause, FNull):
+                         return else_clause
++                    if isinstance(else_clause, FNull):
++                        return cond_clause
+                     if isinstance(cond_clause, ExcutableType):
+                         return cond_clause
+                     if utils.is_uninterpreted_func(cond_clause):

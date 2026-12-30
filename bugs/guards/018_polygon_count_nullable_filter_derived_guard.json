@@ -1,0 +1,16 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F047",
+    "target_class": "count_nullable_filter",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "filter",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "Same COUNT(nullable_col) vs COUNT(*) WHERE nullable_col IS NOT NULL nullability root as Guard 008, but context-derived rows are kept as a separate family/action."
+  }
+]

@@ -1,0 +1,21 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -271,6 +271,18 @@
+                 return val, null
+             else:
+                 raise NotImplementedError
++        elif node.operator in ['eq!', 'ne!']:
++            lhs_val, lhs_null = node.args[0].accept(self)
++            rhs_val, rhs_null = node.args[1].accept(self)
++            lhs_val = EnsureInt(lhs_val)
++            rhs_val = EnsureInt(rhs_val)
++            val = Or([
++                And([lhs_null, rhs_null]),
++                And([Not(lhs_null), Not(rhs_null), lhs_val == rhs_val]),
++            ])
++            if node.operator == 'ne!':
++                val = Not(val)
++            return val, Bool(False)
+         elif node.operator == 'is_null' or node.operator == 'isnull':
+             if isinstance(node.args[0], Attribute) and node.args[0].name.upper() in [IS_TRUE, IS_FALSE]:
+                 return Bool(False), Bool(False)

@@ -1,0 +1,44 @@
+\begin{tikzpicture}[
+  >=Latex,
+  font=\small,
+  box/.style={
+    draw,
+    rounded corners,
+    thick,
+    align=center,
+    text width=0.205\textwidth,
+    minimum height=18mm,
+    inner sep=5pt
+  },
+  arrow/.style={->, thick}
+]
+
+\node[box, fill=yellow!15] (schema) {
+\textbf{Schema and Constraint Configuration}\\
+Schema \(S_0\) and constraints \(\Gamma_0\)\\
+\(\rightarrow\) reusable constrained schema \(C_0\)
+};
+
+\node[box, fill=green!10, right=8mm of schema] (generation) {
+\textbf{Candidate Query Generation}\\
+Generation goals \(G\) and dialect \(\delta\)\\
+\(\rightarrow (q_1,q_2,C,\pi)\)
+};
+
+\node[box, fill=orange!12, right=8mm of generation] (certification) {
+\textbf{Native Certification}\\
+Execute over \(\mathcal{D}(C)\)\\
+\(\rightarrow \mathsf{EQ}_C\) or \(\mathsf{NEQ}_C\)
+};
+
+\node[box, fill=purple!10, right=8mm of certification] (suite) {
+\textbf{Certified Benchmark Suite}\\
+Benchmark pairs\\
+\(B_i=(p,C,\delta,\mathcal{L})\)
+};
+
+\draw[arrow] (schema) -- (generation);
+\draw[arrow] (generation) -- (certification);
+\draw[arrow] (certification) -- (suite);
+
+\end{tikzpicture}

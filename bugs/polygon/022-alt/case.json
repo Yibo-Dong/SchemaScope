@@ -1,0 +1,94 @@
+{
+  "example_id": "polygon/022-alt",
+  "checker": "polygon",
+  "family_id": "022_polygon_limit_zero_empty_result",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_limit_zero_empty_result__empty_filter_equivalence_003__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, val FROM T ORDER BY id LIMIT 0",
+      "SELECT id, val FROM T WHERE 1=0 ORDER BY id"
+    ],
+    "dialect": "mysql",
+    "target_class": "limit_zero_empty_result",
+    "features": [
+      "empty_result",
+      "limit",
+      "order_by",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "LIMIT 0 must return an empty result. The encoder deletes every output tuple. The parser change carries the limit even without ORDER BY.",
+  "patch": "patches/022_polygon_limit_zero_empty_result.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

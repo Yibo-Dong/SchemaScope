@@ -1,0 +1,14 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F019",
+    "target_class": "count_nullable_filter",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "null"
+    ],
+    "statuses": [],
+    "reason": "polygon claims aggregation/null support, but returns spurious NEQ for COUNT(nullable_col) vs COUNT(*) WHERE nullable_col IS NOT NULL equivalences. Source-level root appears in COUNT/filter nullability encoding and was not a small safe fix."
+  }
+]

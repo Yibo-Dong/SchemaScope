@@ -1,0 +1,99 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -491,9 +491,14 @@
+             # aggregate functions
+             if node.operator in ['min', 'max', 'count', 'sum', 'avg']:
+                 agg_exp_encoder = ExpressionEncoder(self.table, self.env)
++                distinct = node.args[0]
++                agg_arg = node.args[1]
++                if isinstance(agg_arg, Expression) and agg_arg.operator == 'distinct':
++                    distinct = True
++                    agg_arg = agg_arg.args[0]
+ 
+                 # COUNT(*)
+-                if node.operator == 'count' and not node.args[0] and isinstance(node.args[1], Attribute) and node.args[1].name == '*':
++                if node.operator == 'count' and not distinct and isinstance(agg_arg, Attribute) and agg_arg.name == '*':
+                     indicators = []
+                     for tuple_id in range(self.table.bound):
+                         deleted = Deleted(self.table.table_id, tuple_id)
+@@ -512,7 +517,7 @@
+                     #     Deleted(self.table.table_id, tuple_id)
+                     # )
+                     # to_be_aggregated.append(ret)
+-                    val, null = agg_exp_encoder.expression_for_tuple(node.args[1], tuple_id)
++                    val, null = agg_exp_encoder.expression_for_tuple(agg_arg, tuple_id)
+                     deleted = Deleted(self.table.table_id, tuple_id)
+ 
+                     if node.filter_clause is not None:
+@@ -529,15 +534,15 @@
+                     case 'min':
+                         return Min(to_be_aggregated)
+                     case 'count':
+-                        if node.args[0]:
++                        if distinct:
+                             return Count_Distinct(to_be_aggregated)
+                         return Count(to_be_aggregated)
+                     case 'sum':
+-                        if node.args[0]:
++                        if distinct:
+                             return Sum_Distinct(to_be_aggregated)
+                         return AggSum(to_be_aggregated)
+                     case 'avg':
+-                        if node.args[0]:
++                        if distinct:
+                             return Avg_Distinct(to_be_aggregated)
+                         return Avg(to_be_aggregated)
+                     case _:
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -2,6 +2,7 @@
+ import functools
+ 
+ from polygon.ast.expressions.attribute import Attribute
++from polygon.ast.expressions.expression import Expression
+ from polygon.ast.expressions.literal import Literal
+ from polygon.smt.ast import *
+ 
+@@ -246,7 +247,13 @@
+                 return node.args[0].accept(self)
+ 
+             if node.operator in ['min', 'max', 'count', 'sum', 'avg']:
+-                if node.operator == 'count' and not node.args[0] and isinstance(node.args[1], Attribute) and node.args[1].name == '*':
++                distinct = node.args[0]
++                agg_arg = node.args[1]
++                if isinstance(agg_arg, Expression) and agg_arg.operator == 'distinct':
++                    distinct = True
++                    agg_arg = agg_arg.args[0]
++
++                if node.operator == 'count' and not distinct and isinstance(agg_arg, Attribute) and agg_arg.name == '*':
+                     in_groups = [SMTGrouping(self.groupby_table.table_id, tuple_id, self.group_id)
+                                  for tuple_id in range(self.input_table.bound)]
+                     return Sum([If(in_group, Int(1), Int(0)) for in_group in in_groups]), Bool(False)
+@@ -256,7 +263,7 @@
+                 # find
+                 to_be_aggregated = []
+                 for tuple_id in range(self.input_table.bound):
+-                    val, null = agg_exp_encoder.expression_for_tuple(node.args[1], tuple_id)
++                    val, null = agg_exp_encoder.expression_for_tuple(agg_arg, tuple_id)
+                     if val.return_type() == 'Bool':
+                         val = If(val, Int(1), Int(0))
+                     # ret is a (val, null, in_group) pair
+@@ -273,15 +280,15 @@
+                     case 'min':
+                         return GroupMin(to_be_aggregated)
+                     case 'count':
+-                        if node.args[0]:
++                        if distinct:
+                             return GroupCount_Distinct(to_be_aggregated)
+                         return GroupCount(to_be_aggregated)
+                     case 'sum':
+-                        if node.args[0]:
++                        if distinct:
+                             return GroupSum_Distinct(to_be_aggregated)
+                         return GroupSum(to_be_aggregated)
+                     case 'avg':
+-                        if node.args[0]:
++                        if distinct:
+                             return GroupAvg_Distinct(to_be_aggregated)
+                         return GroupAvg(to_be_aggregated)
+                     case _:

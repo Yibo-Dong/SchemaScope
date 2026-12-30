@@ -1,0 +1,111 @@
+{
+  "example_id": "verieql/011",
+  "checker": "veriEQL",
+  "family_id": "011_verieql_having_without_groupby_global_group",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_having_count_zero_boundary__sql_01__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(*) FROM T HAVING COUNT(val) = 0",
+      "SELECT COUNT(*) FROM T WHERE val IS NULL"
+    ],
+    "dialect": "mysql",
+    "target_class": "having_count_zero_boundary",
+    "features": [
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [],
+    "q2_result": [
+      [
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Encode a global group for aggregate HAVING without explicit grouping instead of testing each input row.",
+  "patch": "patches/011_verieql_having_without_groupby_global_group.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

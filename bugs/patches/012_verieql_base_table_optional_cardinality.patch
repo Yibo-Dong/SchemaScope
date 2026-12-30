@@ -1,0 +1,11 @@
+--- a/environment.py
++++ b/environment.py
+@@ -580,8 +580,6 @@
+             base_tuple = self._declare_tuple(fields, tuple_sort=tuple_sort)
+             tuples.append(base_tuple)
+ 
+-            # register DBMS in z3 solver
+-            self.DBMS_facts.append(Not(self.DELETED_FUNCTION(base_tuple.SORT)))  # Not(Deleted(tuple))
+             for operand in base_tuple:
+                 # attr(tuple) == ...
+                 self.DBMS_facts.append(operand.operator.value(operand.attribute.VALUE(base_tuple.SORT), operand.value))

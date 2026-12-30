@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1224,7 +1224,7 @@
+                     if isinstance(operands, list) and len(operands) == 2 and isinstance(operands[1], str):
+                         operands = [operands[0], {operands[1].lower(): {}}]
+                     return self.parse_expression({'cast': operands}, ctx, **kwargs)
+-                case 'integer' | 'bigint':
++                case 'integer' | 'bigint' | 'int' | 'signed' | 'unsigned':
+                     return FInteger()
+                 case 'numeric':
+                     return FNumeric()

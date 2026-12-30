@@ -1,0 +1,35 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -355,6 +355,8 @@
+         if 'orderby' in query:
+             order_by_clause = self.parse_order_by(query['orderby'])
+         if 'limit' in query:
++            if order_by_clause is None:
++                order_by_clause = OrderBy([], [], query['limit'])
+             order_by_clause.limit = query['limit']
+ 
+         ast = Query(select_clause=select_clause,
+--- a/polygon/visitors/query_encoder.py
++++ b/polygon/visitors/query_encoder.py
+@@ -18,7 +18,7 @@
+ from polygon.formulas.scan import FScan
+ from polygon.formulas.union import FUnion
+ from polygon.schemas import TableSchema
+-from polygon.smt.ast import Bool
++from polygon.smt.ast import Bool, Deleted
+ from polygon.utils import copy_group_by_mapping
+ from polygon.visitors.initializer import Initializer
+ 
+@@ -70,6 +70,12 @@
+         self._scope_table(self.output_table)
+ 
+         # 5. ORDER BY
++        if node.order_by_clause is not None and node.order_by_clause.limit == 0:
++            for tuple_idx in range(self.output_table.bound):
++                self.env.formulas.append(
++                    Deleted(self.output_table.table_id, tuple_idx),
++                    label='limit_0'
++                )
+         # if node.order_by_clause is not None:
+         #     self.output_table = node.order_by_clause.accept(self)
+ 

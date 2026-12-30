@@ -1,0 +1,3258 @@
+{
+  "dialect": "mariadb",
+  "generation_story": "Feature goals only. Rule families are generated and recorded in a separate catalog; bounded validation supplies all labels.",
+  "goals": [
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COUNT(*) versus COUNT(nullable expression), where a row with NULL in the counted expression is a legal witness.",
+      "goal_id": "count_star_vs_nullable",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null"
+      ],
+      "semantic_risk": "COUNT row cardinality versus nullable-expression cardinality"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "constraint_strength",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Equivalent COUNT(nullable column) and explicit IS NOT NULL filtered COUNT forms, including global and grouped variants.",
+      "goal_id": "count_nullable_filter",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null",
+        "filter"
+      ],
+      "semantic_risk": "COUNT nullable expression equivalence under explicit IS NOT NULL filtering"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Equivalent COUNT(*) and COUNT(primary-key/not-null column) forms under declared non-null and key constraints.",
+      "goal_id": "count_pk_not_null",
+      "profile": "aggregation_constraints",
+      "required_features": [
+        "aggregation",
+        "constraint"
+      ],
+      "semantic_risk": "COUNT normalization under primary-key and not-null constraints"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Equivalent COUNT(CASE WHEN predicate THEN expression END) and filtered COUNT forms where CASE nullability encodes the filter.",
+      "goal_id": "count_case_filter",
+      "profile": "aggregation_case",
+      "required_features": [
+        "aggregation",
+        "case_expression",
+        "predicate_logic"
+      ],
+      "semantic_risk": "COUNT over CASE as a predicate-encoded filter"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "aggregation",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COUNT(DISTINCT nullable column) versus SELECT DISTINCT subquery counts, where SQL's NULL bucket and aggregate NULL-skipping differ.",
+      "goal_id": "count_distinct_null_bucket",
+      "profile": "aggregation_bag_null",
+      "required_features": [
+        "aggregation",
+        "bag",
+        "null",
+        "subquery"
+      ],
+      "semantic_risk": "COUNT DISTINCT NULL-bucket behavior"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "constraint_strength",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "HAVING aggregate predicates compared with row-level predicate pushdown, including guarded nonnegative domains where pushdown is equivalent and signed domains where it is not.",
+      "goal_id": "having_aggregate_pushdown",
+      "profile": "aggregation_grouping",
+      "required_features": [
+        "aggregation",
+        "advanced_grouping",
+        "having",
+        "null"
+      ],
+      "semantic_risk": "HAVING versus row predicate pushdown"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "SUM(nullable or CASE expression) versus COUNT(nullable or CASE expression), including all-NULL arguments.",
+      "goal_id": "sum_count_nullable",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null",
+        "case_expression"
+      ],
+      "semantic_risk": "SUM/COUNT distinction over nullable and CASE expressions"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "empty_input",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Empty-input aggregate candidates such as SUM/AVG/MIN/MAX on empty input versus COUNT, zero-valued expressions, or CASE aggregates.",
+      "goal_id": "empty_aggregate",
+      "profile": "aggregation_empty_input",
+      "required_features": [
+        "aggregation",
+        "empty_input",
+        "null"
+      ],
+      "semantic_risk": "Aggregate return values on empty input"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "AVG, SUM, MIN, MAX, and count-derived numeric aggregate candidates that differ or coincide only under specific bounded inputs.",
+      "goal_id": "aggregate_value_relation",
+      "profile": "aggregation_numeric",
+      "required_features": [
+        "aggregation",
+        "numeric",
+        "null"
+      ],
+      "semantic_risk": "Numeric aggregate relationships"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "GROUP BY and HAVING candidates involving COUNT(*) versus COUNT(nullable column), NULL buckets, aggregate filters, and grouped payloads.",
+      "goal_id": "grouped_nullable_aggregate",
+      "profile": "aggregation_grouping",
+      "required_features": [
+        "aggregation",
+        "advanced_grouping",
+        "null"
+      ],
+      "semantic_risk": "GROUP BY/HAVING with nullable aggregate payloads"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "CASE aggregate candidates where omitted ELSE yields NULL and changes SUM, COUNT, AVG, or filtered aggregate behavior.",
+      "goal_id": "case_aggregate",
+      "profile": "aggregation_case",
+      "required_features": [
+        "aggregation",
+        "case_expression",
+        "null"
+      ],
+      "semantic_risk": "CASE omission and NULL-producing aggregate arguments"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NULLIF and CASE argument candidates, such as COUNT(NULLIF(...)) versus COUNT or SUM variants.",
+      "goal_id": "nullif_aggregate",
+      "profile": "aggregation_case",
+      "required_features": [
+        "aggregation",
+        "null",
+        "case_expression"
+      ],
+      "semantic_risk": "NULLIF as aggregate argument normalizer"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COUNT normalization under primary-key, not-null, and finite-domain constraints.",
+      "goal_id": "constraint_count_normalization",
+      "profile": "aggregation_constraints",
+      "required_features": [
+        "aggregation",
+        "constraint",
+        "null"
+      ],
+      "semantic_risk": "COUNT normalization under finite-domain constraints"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "constraint_strength",
+        "aggregate_operator",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Filtered COUNT and conditional COUNT variants where nullable expressions and predicates encode the same selected rows.",
+      "goal_id": "filtered_count_normalization",
+      "profile": "aggregation_case",
+      "required_features": [
+        "aggregation",
+        "null",
+        "constraint",
+        "case_expression"
+      ],
+      "semantic_risk": "Filtered count versus conditional count normalization"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Predicates around IS NULL, IS NOT NULL, NOT, IN, BETWEEN, and three-valued SQL logic.",
+      "goal_id": "predicate_null_logic",
+      "profile": "predicate_null",
+      "required_features": [
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Three-valued predicate logic"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Literal NULL comparisons and NOT over NULL comparisons contrasted with ordinary predicates under SQL three-valued logic.",
+      "goal_id": "null_literal_predicate_grid",
+      "profile": "predicate_null",
+      "required_features": [
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Literal NULL comparisons and complements"
+    },
+    {
+      "contexts": [
+        "subquery"
+      ],
+      "contrasts": [
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "EXISTS and IN subquery forms over the same bounded table, especially identities guaranteed by primary-key membership.",
+      "goal_id": "subquery_exists_in",
+      "profile": "subquery",
+      "required_features": [
+        "subquery",
+        "exists",
+        "in_subquery",
+        "constraint"
+      ],
+      "semantic_risk": "EXISTS and IN subquery identities under primary-key constraints"
+    },
+    {
+      "contexts": [
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NOT IN, IN, EXISTS, scalar subquery, and nullable-subquery candidates where NULL affects truth values.",
+      "goal_id": "subquery_null_logic",
+      "profile": "subquery_null",
+      "required_features": [
+        "subquery",
+        "null",
+        "predicate_logic",
+        "in_subquery",
+        "exists"
+      ],
+      "semantic_risk": "NULL-sensitive NOT IN versus NOT EXISTS"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "WITH query inlining where the CTE body is a bounded filtered projection over T.",
+      "goal_id": "cte_inline",
+      "profile": "cte_subquery",
+      "required_features": [
+        "cte",
+        "subquery",
+        "predicate_logic"
+      ],
+      "semantic_risk": "CTE inlining and bounded replay"
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "set_operation"
+      ],
+      "contrasts": [
+        "multiplicity",
+        "constraint_strength",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "UNION self-composition and DISTINCT-equivalent duplicate elimination.",
+      "goal_id": "set_union_distinct",
+      "profile": "set_operation",
+      "required_features": [
+        "set_operation",
+        "union",
+        "bag",
+        "constraint"
+      ],
+      "semantic_risk": "UNION duplicate elimination"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "set_operation"
+      ],
+      "contrasts": [
+        "empty_input",
+        "multiplicity",
+        "predicate_placement"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "INTERSECT self-identity and EXCEPT-empty identities over bounded filtered projections.",
+      "goal_id": "set_intersect_except",
+      "profile": "set_operation",
+      "required_features": [
+        "set_operation",
+        "intersect",
+        "except",
+        "bag"
+      ],
+      "semantic_risk": "INTERSECT and EXCEPT identities"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "aggregation"
+      ],
+      "contrasts": [
+        "multiplicity",
+        "predicate_placement",
+        "constraint_strength",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "DISTINCT versus bag projection/count candidates, especially where primary keys prevent base duplicates but projected payloads duplicate.",
+      "goal_id": "projection_multiplicity",
+      "profile": "bag_projection",
+      "required_features": [
+        "bag",
+        "aggregation",
+        "constraint"
+      ],
+      "semantic_risk": "Bag projection and DISTINCT/count behavior"
+    },
+    {
+      "contexts": [
+        "filter",
+        "join"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Self-join on primary-key equality, where the join should preserve the left table under the bounded primary-key contract.",
+      "goal_id": "self_join_pk_identity",
+      "profile": "join",
+      "required_features": [
+        "self_join",
+        "join",
+        "constraint"
+      ],
+      "semantic_risk": "Self-join identity under primary-key equality"
+    },
+    {
+      "contexts": [
+        "filter",
+        "join"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "LEFT JOIN on primary-key equality, where null-extension is unreachable under the bounded primary-key contract.",
+      "goal_id": "left_join_pk_identity",
+      "profile": "join",
+      "required_features": [
+        "left_join",
+        "self_join",
+        "join",
+        "constraint"
+      ],
+      "semantic_risk": "LEFT JOIN identity under primary-key equality"
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "join"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Self-join multiplicity on nullable non-key values rather than primary-key identities, including SUM and COUNT multiplicity effects.",
+      "goal_id": "join_value_multiplicity",
+      "profile": "join_bag",
+      "required_features": [
+        "self_join",
+        "join",
+        "aggregation",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "Join multiplicity over nullable non-key payloads"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "ordering"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "ORDER BY ASC/DESC, NULL ordering, LIMIT, and OFFSET candidates where selected row positions differ or redundant offsets are removed.",
+      "goal_id": "ordering_limit_position",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit",
+        "null"
+      ],
+      "semantic_risk": "ORDER BY/LIMIT/OFFSET row-position semantics"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "ordering"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "ORDER BY nullable columns and top-position selection where NULL placement can change the chosen row.",
+      "goal_id": "null_ordering_position",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit",
+        "null"
+      ],
+      "semantic_risk": "NULL placement in ordered top-k selection"
+    },
+    {
+      "contexts": [
+        "filter",
+        "ordering",
+        "window"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "ROW_NUMBER and window-derived outputs where ordering direction changes row identity or assigned rank.",
+      "goal_id": "window_order_direction",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "ordering_limit"
+      ],
+      "semantic_risk": "ROW_NUMBER order direction"
+    },
+    {
+      "contexts": [
+        "filter",
+        "ordering",
+        "window"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "ordering_choice",
+        "partition_choice",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Window ROW_NUMBER/RANK results filtered by rank predicates, varying ordering direction or partitioning.",
+      "goal_id": "window_rank_filter",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "ordering_limit",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Window rank predicates"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "ordering",
+        "window"
+      ],
+      "contrasts": [
+        "multiplicity",
+        "predicate_placement",
+        "ordering_choice",
+        "partition_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Window PARTITION BY and frame candidates where partition keys, ordered aggregates, or row identity matter.",
+      "goal_id": "window_partition_frame",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "aggregation",
+        "bag"
+      ],
+      "semantic_risk": "Window partition and frame semantics"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "LOWER, LENGTH, LIKE, arithmetic identity, and related scalar normalization candidates.",
+      "goal_id": "scalar_string_normalization",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "string_function",
+        "predicate_logic"
+      ],
+      "semantic_risk": "String/scalar predicate normalization"
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "CAST identity and non-lossy type coercion candidates over bounded integer columns.",
+      "goal_id": "cast_identity",
+      "profile": "type_coercion",
+      "required_features": [
+        "cast",
+        "type_coercion",
+        "scalar_expression",
+        "constraint"
+      ],
+      "semantic_risk": "CAST identity under bounded integer domains"
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COALESCE identities and non-identities over nullable bounded payloads.",
+      "goal_id": "coalesce_null_normalization",
+      "profile": "scalar_null",
+      "required_features": [
+        "coalesce",
+        "null",
+        "scalar_expression"
+      ],
+      "semantic_risk": "COALESCE and NULL normalization"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MySQL NULL-safe equality over nullable values, contrasting ordinary equality and NULL-aware comparison.",
+      "goal_id": "mysql_null_safe",
+      "profile": "mysql_specific",
+      "required_features": [
+        "mysql_null_safe",
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "MySQL NULL-safe equality"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MySQL IF and IFNULL expressions used as predicate normalizers over nullable bounded values.",
+      "goal_id": "mysql_conditionals",
+      "profile": "mysql_specific",
+      "required_features": [
+        "mysql_conditional",
+        "null",
+        "scalar_expression"
+      ],
+      "semantic_risk": "MySQL IF/IFNULL conditionals"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MySQL JSON_EXTRACT constants used as scalar predicates, primarily exercising dialect frontend support.",
+      "goal_id": "mysql_json_constants",
+      "profile": "mysql_specific",
+      "required_features": [
+        "mysql_json",
+        "scalar_expression"
+      ],
+      "semantic_risk": "MySQL JSON scalar extraction frontend support"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Exercise AVG and MIN on bounded inputs containing distinct non-NULL values.",
+      "goal_id": "aggregate_avg_min_boundary",
+      "profile": "aggregation_numeric",
+      "required_features": [
+        "aggregation",
+        "numeric",
+        "null"
+      ],
+      "semantic_risk": "AVG versus MIN over multi-valued nullable inputs"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Exercise AVG and MAX on bounded inputs containing distinct non-NULL values.",
+      "goal_id": "aggregate_avg_max_boundary",
+      "profile": "aggregation_numeric",
+      "required_features": [
+        "aggregation",
+        "numeric",
+        "null"
+      ],
+      "semantic_risk": "AVG versus MAX over multi-valued nullable inputs"
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Distinguish group-level SUM IS NULL tests from row-level IS NULL filtering.",
+      "goal_id": "having_sum_null_boundary",
+      "profile": "aggregation_having",
+      "required_features": [
+        "aggregation",
+        "having",
+        "null"
+      ],
+      "semantic_risk": "HAVING aggregate NULL tests versus row filtering"
+    },
+    {
+      "contexts": [
+        "projection",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Distinguish a group-level zero non-NULL count from selecting NULL rows.",
+      "goal_id": "having_count_zero_boundary",
+      "profile": "aggregation_having",
+      "required_features": [
+        "aggregation",
+        "having",
+        "null"
+      ],
+      "semantic_risk": "HAVING COUNT(nullable)=0 versus row filtering"
+    },
+    {
+      "contexts": [
+        "filter",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Distinguish a group-level all-non-NULL condition from filtering individual rows.",
+      "goal_id": "having_count_all_boundary",
+      "profile": "aggregation_having",
+      "required_features": [
+        "aggregation",
+        "having",
+        "null"
+      ],
+      "semantic_risk": "HAVING COUNT(nullable)=COUNT(*) versus row filtering"
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "empty_input",
+        "predicate_placement",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Exercise HAVING expressions whose SUM and COUNT sides differ on empty input.",
+      "goal_id": "having_case_boundary",
+      "profile": "aggregation_having",
+      "required_features": [
+        "aggregation",
+        "having",
+        "case_expression",
+        "null",
+        "empty_input"
+      ],
+      "semantic_risk": "HAVING over NULL-sensitive CASE aggregates"
+    },
+    {
+      "contexts": [
+        "projection"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Compare a NULLIF projection with the underlying nullable string expression.",
+      "goal_id": "nullif_scalar_boundary",
+      "profile": "scalar_null",
+      "required_features": [
+        "null",
+        "case_expression",
+        "scalar_expression"
+      ],
+      "semantic_risk": "NULLIF scalar projection changes values"
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Compare NULLIF expressions with different in-domain string sentinels.",
+      "goal_id": "nullif_sentinel_boundary",
+      "profile": "scalar_null",
+      "required_features": [
+        "null",
+        "case_expression",
+        "scalar_expression"
+      ],
+      "semantic_risk": "Different NULLIF sentinels"
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Exercise how NULLIF merges an in-domain value into the DISTINCT NULL bucket.",
+      "goal_id": "nullif_distinct_boundary",
+      "profile": "bag_projection",
+      "required_features": [
+        "null",
+        "case_expression",
+        "bag"
+      ],
+      "semantic_risk": "NULLIF changes DISTINCT buckets"
+    },
+    {
+      "contexts": [
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Compare grouping by NULLIF with grouping by the underlying string column.",
+      "goal_id": "nullif_group_key_boundary",
+      "profile": "aggregation_grouping",
+      "required_features": [
+        "null",
+        "case_expression",
+        "advanced_grouping",
+        "aggregation"
+      ],
+      "semantic_risk": "NULLIF changes grouping buckets"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Exercise UNKNOWN from equality with the NULL literal against an ordinary predicate.",
+      "goal_id": "null_literal_where_boundary",
+      "profile": "predicate_null",
+      "required_features": [
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "NULL literal comparisons in WHERE"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Distinguish COUNT of a NULL-producing CASE from COUNT of an always non-NULL zero/one CASE.",
+      "goal_id": "case_aggregate_else_boundary",
+      "profile": "aggregation_case",
+      "required_features": [
+        "aggregation",
+        "case_expression",
+        "null"
+      ],
+      "semantic_risk": "COUNT over CASE with omitted versus explicit ELSE"
+    },
+    {
+      "contexts": [
+        "ordering",
+        "window"
+      ],
+      "contrasts": [
+        "nullability",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Compare complete ROW_NUMBER outputs under ascending and descending nullable-value ordering.",
+      "goal_id": "window_full_order_boundary",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "ordering_limit"
+      ],
+      "semantic_risk": "ROW_NUMBER values under opposite order directions"
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "window"
+      ],
+      "contrasts": [
+        "multiplicity",
+        "partition_choice",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Compare SUM over an auxiliary partition with SUM over the full input.",
+      "goal_id": "window_partition_aggregate_boundary",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "aggregation",
+        "bag"
+      ],
+      "semantic_risk": "Partitioned versus unpartitioned window aggregate"
+    },
+    {
+      "contexts": [
+        "ordering"
+      ],
+      "contrasts": [
+        "nullability",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Use boolean NULL sort keys to express opposite NULL placements without non-MySQL NULLS FIRST syntax.",
+      "goal_id": "null_ordering_boundary",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit",
+        "null"
+      ],
+      "semantic_risk": "Portable explicit NULL placement in full ordering"
+    },
+    {
+      "contexts": [
+        "ordering"
+      ],
+      "contrasts": [
+        "nullability",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Use opposite boolean NULL sort keys before LIMIT 1.",
+      "goal_id": "null_ordering_limit_boundary",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit",
+        "null"
+      ],
+      "semantic_risk": "Explicit NULL placement changes top-k"
+    },
+    {
+      "contexts": [
+        "projection",
+        "ordering"
+      ],
+      "contrasts": [
+        "nullability",
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Use opposite boolean NULL sort keys before LIMIT/OFFSET selection.",
+      "goal_id": "null_ordering_offset_boundary",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit",
+        "null"
+      ],
+      "semantic_risk": "Explicit NULL placement changes OFFSET selection"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Relate MySQL NULL-safe equality with NULL to IS NULL.",
+      "goal_id": "nullsafe_is_null_boundary",
+      "profile": "mysql_specific",
+      "required_features": [
+        "mysql_null_safe",
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "MySQL NULL-safe equality to NULL"
+    },
+    {
+      "contexts": [
+        "filter"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Relate negated MySQL NULL-safe equality with NULL to IS NOT NULL.",
+      "goal_id": "nullsafe_is_not_null_boundary",
+      "profile": "mysql_specific",
+      "required_features": [
+        "mysql_null_safe",
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Negated MySQL NULL-safe equality to NULL"
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COUNT DISTINCT versus COUNT on a nullable payload.",
+      "goal_id": "count_distinct_nullable_boundary",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "COUNT DISTINCT versus COUNT on a nullable payload."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "SUM versus COUNT on a nullable numeric payload.",
+      "goal_id": "sum_count_nullable_boundary",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null"
+      ],
+      "semantic_risk": "SUM versus COUNT on a nullable numeric payload."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "AVG versus SUM on multi-row bounded inputs.",
+      "goal_id": "avg_sum_boundary",
+      "profile": "aggregation_numeric",
+      "required_features": [
+        "aggregation",
+        "numeric",
+        "null"
+      ],
+      "semantic_risk": "AVG versus SUM on multi-row bounded inputs."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MIN versus MAX on multi-valued bounded inputs.",
+      "goal_id": "min_max_boundary",
+      "profile": "aggregation_numeric",
+      "required_features": [
+        "aggregation",
+        "numeric",
+        "null"
+      ],
+      "semantic_risk": "MIN versus MAX on multi-valued bounded inputs."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "SUM over COALESCE versus SUM over the nullable input.",
+      "goal_id": "sum_coalesce_boundary",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null",
+        "coalesce"
+      ],
+      "semantic_risk": "SUM over COALESCE versus SUM over the nullable input."
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "aggregate_operator",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COUNT over NULLIF versus a predicate-filtered row count.",
+      "goal_id": "count_nullif_boundary",
+      "profile": "aggregation_null",
+      "required_features": [
+        "aggregation",
+        "null",
+        "case_expression"
+      ],
+      "semantic_risk": "COUNT over NULLIF versus a predicate-filtered row count."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "empty_input",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "AVG and COUNT return different values on empty input.",
+      "goal_id": "empty_avg_count_boundary",
+      "profile": "aggregation_empty_input",
+      "required_features": [
+        "aggregation",
+        "empty_input",
+        "null"
+      ],
+      "semantic_risk": "AVG and COUNT return different values on empty input."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "empty_input",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MIN and COUNT return different values on empty input.",
+      "goal_id": "empty_min_count_boundary",
+      "profile": "aggregation_empty_input",
+      "required_features": [
+        "aggregation",
+        "empty_input",
+        "null"
+      ],
+      "semantic_risk": "MIN and COUNT return different values on empty input."
+    },
+    {
+      "contexts": [
+        "aggregation"
+      ],
+      "contrasts": [
+        "nullability",
+        "empty_input",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "MAX and COUNT return different values on empty input.",
+      "goal_id": "empty_max_count_boundary",
+      "profile": "aggregation_empty_input",
+      "required_features": [
+        "aggregation",
+        "empty_input",
+        "null"
+      ],
+      "semantic_risk": "MAX and COUNT return different values on empty input."
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "aggregate_operator"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Grouped COUNT star versus COUNT nullable payload.",
+      "goal_id": "group_count_nullable_boundary",
+      "profile": "aggregation_grouping",
+      "required_features": [
+        "aggregation",
+        "advanced_grouping",
+        "null"
+      ],
+      "semantic_risk": "Grouped COUNT star versus COUNT nullable payload."
+    },
+    {
+      "contexts": [
+        "grouping"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "DISTINCT and GROUP BY produce the same value buckets.",
+      "goal_id": "distinct_group_boundary",
+      "profile": "aggregation_grouping",
+      "required_features": [
+        "aggregation",
+        "advanced_grouping",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "DISTINCT and GROUP BY produce the same value buckets."
+    },
+    {
+      "contexts": [
+        "filter",
+        "aggregation",
+        "grouping"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "aggregate_operator",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "A positive COUNT HAVING predicate is redundant for emitted groups.",
+      "goal_id": "having_positive_count_boundary",
+      "profile": "aggregation_having",
+      "required_features": [
+        "aggregation",
+        "advanced_grouping",
+        "having"
+      ],
+      "semantic_risk": "A positive COUNT HAVING predicate is redundant for emitted groups."
+    },
+    {
+      "contexts": [
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NOT IN and NOT EXISTS differ when the subquery contains NULL.",
+      "goal_id": "not_in_nullable_subquery_boundary",
+      "profile": "subquery_null",
+      "required_features": [
+        "subquery",
+        "in_subquery",
+        "exists",
+        "null",
+        "predicate_logic"
+      ],
+      "semantic_risk": "NOT IN and NOT EXISTS differ when the subquery contains NULL."
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NULL in an IN list is harmless for rows selected by WHERE.",
+      "goal_id": "in_list_null_boundary",
+      "profile": "predicate_null",
+      "required_features": [
+        "predicate_logic",
+        "null"
+      ],
+      "semantic_risk": "NULL in an IN list is harmless for rows selected by WHERE."
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "nullability",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NOT IN with a NULL list member selects no rows.",
+      "goal_id": "not_in_list_null_boundary",
+      "profile": "predicate_null",
+      "required_features": [
+        "predicate_logic",
+        "null"
+      ],
+      "semantic_risk": "NOT IN with a NULL list member selects no rows."
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "DISTINCT removes duplicate projected payload values.",
+      "goal_id": "distinct_bag_boundary",
+      "profile": "bag_projection",
+      "required_features": [
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "DISTINCT removes duplicate projected payload values."
+    },
+    {
+      "contexts": [
+        "subquery",
+        "set_operation"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "UNION and UNION ALL differ in duplicate multiplicity.",
+      "goal_id": "union_all_multiplicity_boundary",
+      "profile": "set_operation",
+      "required_features": [
+        "set_operation",
+        "union",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "UNION and UNION ALL differ in duplicate multiplicity."
+    },
+    {
+      "contexts": [
+        "set_operation"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "UNION ALL preserves repeated NULL payloads.",
+      "goal_id": "union_all_null_duplicate_boundary",
+      "profile": "set_operation",
+      "required_features": [
+        "set_operation",
+        "union",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "UNION ALL preserves repeated NULL payloads."
+    },
+    {
+      "contexts": [
+        "join"
+      ],
+      "contrasts": [
+        "nullability",
+        "multiplicity"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Joining on a nullable non-key payload can multiply rows.",
+      "goal_id": "self_join_multiplicity_boundary",
+      "profile": "join_bag",
+      "required_features": [
+        "self_join",
+        "aggregation",
+        "bag",
+        "null"
+      ],
+      "semantic_risk": "Joining on a nullable non-key payload can multiply rows."
+    },
+    {
+      "contexts": [
+        "projection"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "LOWER projection versus the original string payload.",
+      "goal_id": "lower_projection_boundary",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "string_function",
+        "null"
+      ],
+      "semantic_risk": "LOWER projection versus the original string payload."
+    },
+    {
+      "contexts": [
+        "projection"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "UPPER projection versus the original string payload.",
+      "goal_id": "upper_projection_boundary",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "string_function",
+        "null"
+      ],
+      "semantic_risk": "UPPER projection versus the original string payload."
+    },
+    {
+      "contexts": [
+        "projection"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "String length projection preserves NULL and differs from a constant.",
+      "goal_id": "length_projection_boundary",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "string_function",
+        "null"
+      ],
+      "semantic_risk": "String length projection preserves NULL and differs from a constant."
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "COALESCE changes NULL payload values.",
+      "goal_id": "coalesce_projection_boundary",
+      "profile": "scalar_null",
+      "required_features": [
+        "scalar_expression",
+        "coalesce",
+        "null"
+      ],
+      "semantic_risk": "COALESCE changes NULL payload values."
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "ABS differs from identity on the signed bounded domain.",
+      "goal_id": "absolute_value_boundary",
+      "profile": "scalar_numeric",
+      "required_features": [
+        "scalar_expression",
+        "arithmetic",
+        "null"
+      ],
+      "semantic_risk": "ABS differs from identity on the signed bounded domain."
+    },
+    {
+      "contexts": [
+        "query"
+      ],
+      "contrasts": [
+        "nullability",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "NULLIF changes an in-domain numeric sentinel to NULL.",
+      "goal_id": "nullif_numeric_boundary",
+      "profile": "scalar_null",
+      "required_features": [
+        "scalar_expression",
+        "case_expression",
+        "null"
+      ],
+      "semantic_risk": "NULLIF changes an in-domain numeric sentinel to NULL."
+    },
+    {
+      "contexts": [
+        "projection",
+        "ordering"
+      ],
+      "contrasts": [
+        "ordering_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Opposite order directions select different top rows.",
+      "goal_id": "order_direction_limit_boundary",
+      "profile": "ordering_limit",
+      "required_features": [
+        "ordering_limit"
+      ],
+      "semantic_risk": "Opposite order directions select different top rows."
+    },
+    {
+      "contexts": [
+        "filter",
+        "ordering",
+        "window"
+      ],
+      "contrasts": [
+        "ordering_choice",
+        "partition_choice",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Changing a ROW_NUMBER partition key changes rank values.",
+      "goal_id": "window_rank_partition_boundary",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "ordering_limit",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Changing a ROW_NUMBER partition key changes rank values."
+    },
+    {
+      "contexts": [
+        "aggregation",
+        "window"
+      ],
+      "contrasts": [
+        "partition_choice"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "A running frame differs from a full-partition aggregate.",
+      "goal_id": "window_frame_boundary",
+      "profile": "window",
+      "required_features": [
+        "window",
+        "aggregation",
+        "window_frame"
+      ],
+      "semantic_risk": "A running frame differs from a full-partition aggregate."
+    },
+    {
+      "contexts": [
+        "filter",
+        "subquery"
+      ],
+      "contrasts": [
+        "predicate_placement",
+        "three_valued_logic"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Inlining a filtered CTE preserves its result.",
+      "goal_id": "cte_inline_boundary",
+      "profile": "cte_subquery",
+      "required_features": [
+        "cte",
+        "subquery",
+        "predicate_logic"
+      ],
+      "semantic_risk": "Inlining a filtered CTE preserves its result."
+    },
+    {
+      "contexts": [
+        "filter",
+        "join"
+      ],
+      "contrasts": [
+        "nullability",
+        "predicate_placement",
+        "constraint_strength"
+      ],
+      "diversity_axes": {
+        "columns": [
+          "primary_key",
+          "nullable_numeric",
+          "nullable_text"
+        ],
+        "predicates": [
+          "empty",
+          "selective",
+          "all_rows"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Filtering a matched right primary key turns LEFT JOIN into INNER JOIN.",
+      "goal_id": "left_inner_nonnull_boundary",
+      "profile": "join",
+      "required_features": [
+        "left_join",
+        "self_join",
+        "constraint",
+        "null"
+      ],
+      "semantic_risk": "Filtering a matched right primary key turns LEFT JOIN into INNER JOIN."
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "derived_table"
+      ],
+      "contrasts": [
+        "literal_constant",
+        "function_alias",
+        "string_result"
+      ],
+      "diversity_axes": {
+        "functions": [
+          "case_fold",
+          "substring",
+          "comparison",
+          "encoding",
+          "dialect_specific_string"
+        ],
+        "predicates": [
+          "all_rows",
+          "selective",
+          "non_null"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Generate ordinary string scalar-function projections over literals, including case-sensitive literal contrasts and dialect-supported aliases or function variants.",
+      "goal_id": "string_literal_scalar_projection",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "string_function",
+        "literal_constant"
+      ],
+      "semantic_risk": "String literal normalization, scalar function folding, aliases, and case-sensitive constants"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "derived_table"
+      ],
+      "contrasts": [
+        "literal_constant",
+        "exact_integer_result",
+        "numeric_string_result"
+      ],
+      "diversity_axes": {
+        "functions": [
+          "power",
+          "logarithm",
+          "rounding",
+          "base_conversion",
+          "checksum",
+          "dialect_specific_numeric"
+        ],
+        "predicates": [
+          "all_rows",
+          "selective",
+          "non_null"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Generate ordinary numeric scalar-function projections over constants, using exact results and dialect-supported numeric-to-string variants where valid.",
+      "goal_id": "numeric_literal_scalar_projection",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "numeric_function",
+        "literal_constant"
+      ],
+      "semantic_risk": "Exact numeric literal folding, numeric function aliases, and numeric-to-string scalar results"
+    },
+    {
+      "contexts": [
+        "projection",
+        "filter",
+        "derived_table"
+      ],
+      "contrasts": [
+        "date_literal",
+        "time_literal",
+        "field_extract",
+        "date_result"
+      ],
+      "diversity_axes": {
+        "functions": [
+          "date_extract",
+          "month_end",
+          "day_of_year",
+          "time_seconds",
+          "dialect_specific_temporal"
+        ],
+        "predicates": [
+          "all_rows",
+          "selective",
+          "non_null"
+        ],
+        "row_shapes": [
+          "empty",
+          "single_row",
+          "two_rows"
+        ]
+      },
+      "generation_guidance": "Generate ordinary temporal scalar-function projections over date/time literals, using only functions and literal syntax supported by the target dialect.",
+      "goal_id": "temporal_literal_scalar_projection",
+      "profile": "scalar_expression",
+      "required_features": [
+        "scalar_expression",
+        "temporal_function",
+        "literal_constant"
+      ],
+      "semantic_risk": "Date/time literal encodings, temporal field extraction, and date-valued scalar results"
+    }
+  ],
+  "manifest_version": 4,
+  "schema_hint": "Use one table T with id INT NOT NULL primary key, val INT nullable, aux INT nullable, and info VARCHAR(16) nullable. The bounded contract keeps id in {0,1}; val in {-1,0,1,NULL}; aux in {0,1,NULL}; and info in {'a','b',NULL}. Use aux/info as grouping payloads and val as the main nullable numeric payload.",
+  "scoped_grammar_profile": {
+    "coverage_goal": "Exercise every scoped native SELECT grammar feature and a broad set of cross-feature semantic boundaries.",
+    "dialect": "mariadb",
+    "grammar_features": [
+      "where",
+      "comparison",
+      "boolean_and",
+      "boolean_or",
+      "boolean_not",
+      "between",
+      "like",
+      "in_list",
+      "null_literal",
+      "is_null",
+      "coalesce",
+      "nullif",
+      "case",
+      "arithmetic",
+      "cast",
+      "string_function",
+      "distinct",
+      "aggregation_count",
+      "aggregation_sum",
+      "aggregation_avg",
+      "aggregation_min_max",
+      "group_by",
+      "having",
+      "scalar_subquery",
+      "exists",
+      "in_subquery",
+      "self_join",
+      "left_join",
+      "union",
+      "union_all",
+      "intersect",
+      "except",
+      "order_by",
+      "limit",
+      "offset",
+      "window_over",
+      "window_partition",
+      "window_frame",
+      "window_rank",
+      "cte",
+      "mysql_null_safe",
+      "mysql_if",
+      "mysql_ifnull",
+      "mysql_json"
+    ],
+    "profile_dialect": "mysql"
+  }
+}

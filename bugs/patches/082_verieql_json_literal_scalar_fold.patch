@@ -1,0 +1,77 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1,5 +1,6 @@
+ # -*- coding:utf-8 -*-
+ import itertools
++import json
+ import math
+ import re
+ from copy import deepcopy, copy
+@@ -125,6 +126,53 @@
+                     return ' ' * int(literal_values[0])
+     except (TypeError, ValueError):
+         return None
++    return None
++
++
++def _fold_literal_json_scalar(operator, operands):
++    if isinstance(operands, list):
++        if len(operands) != 1:
++            return None
++        operands = operands[0]
++    if not (is_literal(operands) and isinstance(operands['literal'], str)):
++        return None
++    try:
++        parsed = json.loads(operands['literal'])
++        valid = True
++    except json.JSONDecodeError:
++        parsed = None
++        valid = False
++    match operator:
++        case 'json_valid':
++            return int(valid)
++        case 'json_length':
++            if not valid:
++                return FNull()
++            if isinstance(parsed, dict | list):
++                return len(parsed)
++            return 1
++        case 'json_type':
++            if not valid:
++                return FNull()
++            if isinstance(parsed, dict):
++                return 'OBJECT'
++            if isinstance(parsed, list):
++                return 'ARRAY'
++            if isinstance(parsed, str):
++                return 'STRING'
++            if isinstance(parsed, bool):
++                return 'BOOLEAN'
++            if parsed is None:
++                return 'NULL'
++            if isinstance(parsed, int):
++                return 'INTEGER'
++            return 'DOUBLE'
++        case 'json_unquote':
++            if not valid:
++                return FNull()
++            if isinstance(parsed, str):
++                return parsed
++            return str(parsed)
+     return None
+ 
+ 
+@@ -1491,6 +1539,13 @@
+                     return expression
+                 case 'json_extract' | 'json_unquote' | 'json_type' | 'json_valid' | \
+                      'json_length' | 'json_quote':
++                    folded = _fold_literal_json_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
+                     if isinstance(operands, list):
+                         expression = self.parse_expression(operands[0], ctx, **kwargs)
+                         expression.uninterpreted_func = FJsonScalar(operator, *operands[1:])

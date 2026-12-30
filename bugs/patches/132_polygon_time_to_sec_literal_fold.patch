@@ -1,0 +1,14 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1251,6 +1251,11 @@
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+                 raise NotImplementedError(repr(node))
++            if node.operator == 'time_to_sec':
++                if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, time.struct_time):
++                    value = node.args[0].value
++                    return Int(value.tm_hour * 3600 + value.tm_min * 60 + value.tm_sec), Bool(False)
++                raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'cot',
+                 'log', 'ln', 'sqrt', 'exp', 'degrees', 'radians'

@@ -1,0 +1,21 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -2242,9 +2242,16 @@
+         def _f(*args, **kwargs):
+             expr0 = self.visit(formulas[0])(*args, **kwargs)
+             expr1 = self.visit(formulas[1])(*args, **kwargs)
++            divisor_is_zero = expr1.VALUE == Z3_0
++            abs_divisor = If(expr1.VALUE < Z3_0, -expr1.VALUE, expr1.VALUE)
++            mysql_mod = If(
++                expr0.VALUE < Z3_0,
++                -((-expr0.VALUE) % abs_divisor),
++                expr0.VALUE % abs_divisor,
++            )
+             return FExpressionTuple(
+-                Or(expr0.NULL, expr1.NULL),
+-                expr0.VALUE % expr1.VALUE,
++                Or(expr0.NULL, expr1.NULL, divisor_is_zero),
++                If(divisor_is_zero, Z3_0, mysql_mod),
+             )
+ 
+         return _f

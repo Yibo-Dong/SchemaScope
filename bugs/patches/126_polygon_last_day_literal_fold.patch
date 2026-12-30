@@ -1,0 +1,22 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1272,6 +1272,19 @@
+                     if node.operator == 'monthname':
+                         return Int(self.env.string_hash(value.strftime('%B'))), Bool(False)
+                 raise NotImplementedError(repr(node))
++            if node.operator == 'last_day':
++                if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++                    return Int(0), Bool(True)
++                if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, datetime.date):
++                    value = node.args[0].value
++                    if value.month == 12:
++                        next_month = datetime.date(value.year + 1, 1, 1)
++                    else:
++                        next_month = datetime.date(value.year, value.month + 1, 1)
++                    last_day = next_month - datetime.timedelta(days=1)
++                    first = datetime.date(1000, 1, 1)
++                    return Int((last_day - first).days), Bool(False)
++                raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',
+                 'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex', 'space'

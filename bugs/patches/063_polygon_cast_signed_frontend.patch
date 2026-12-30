@@ -1,0 +1,10 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -122,6 +122,7 @@
+ 
+         # SELECT ALL -> SELECT
+         query = query.replace('SELECT ALL ', 'SELECT ')
++        query = re.sub(r'\bAS\s+(UN)?SIGNED\b', 'AS INTEGER', query, flags=re.IGNORECASE)
+ 
+         # for uns_key in ['EXISTS', 'GROUPING', 'SUBSTRING', 'LATERAL', 'EXTRACT', 'ROLLUP', 'EXTRACT', 'LIKE', 'TRIM']:
+         #     if uns_key in query:

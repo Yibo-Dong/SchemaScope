@@ -1,0 +1,15 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -895,6 +895,12 @@
+                     return eval_operation(FOperator('neg'), [self.parse_expression(operands, ctx, **kwargs)])
+                 case 'pos':
+                     return self.parse_expression(operands, ctx, **kwargs)
++                case 'like' | 'not_like':
++                    pattern = operands[1]
++                    if not is_literal(pattern) or any(token in pattern['literal'] for token in ['%', '_']):
++                        raise NotSupportedError(f'{operator.upper()} only supports literal patterns without wildcards')
++                    rewritten_operator = 'eq' if operator == 'like' else 'neq'
++                    return self.parse_expression({rewritten_operator: operands}, ctx, **kwargs)
+                 case 'coalesce':
+                     exprs = []
+                     if isinstance(operands, dict | str):

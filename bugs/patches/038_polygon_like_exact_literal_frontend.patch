@@ -1,0 +1,21 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -211,6 +211,18 @@
+         return CaseWhen(0)
+ 
+     def visit_Expression(self, node):
++        if node.operator in ['like', 'not_like']:
++            if len(node.args) != 2 or not isinstance(node.args[1], Literal) or \
++                    not isinstance(node.args[1].value, str) or \
++                    any(token in node.args[1].value for token in ['%', '_']):
++                raise NotImplementedError
++            args = [arg.accept(self) for arg in node.args]
++            vals = [val for val, _ in args]
++            null = Or([null for _, null in args])
++            val = vals[0] == vals[1]
++            if node.operator == 'not_like':
++                val = Not(val)
++            return val, null
+         if isinstance(node.operator_callable, Operator):
+             args = [arg.accept(self) for arg in node.args]
+             vals = [val for val, _ in args]

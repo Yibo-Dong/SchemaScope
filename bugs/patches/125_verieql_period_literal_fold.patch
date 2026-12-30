@@ -1,0 +1,38 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -70,6 +70,16 @@
+         if ch not in 'HW':
+             previous = code
+     return ''.join(result)[:4].ljust(4, '0')
++
++
++def _period_to_months(period):
++    year, month = divmod(period, 100)
++    return year * 12 + month - 1
++
++
++def _months_to_period(months):
++    year, month = divmod(months, 12)
++    return year * 100 + month + 1
+ 
+ 
+ def is_literal(query):
+@@ -1742,6 +1752,18 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression
++                case 'period_add' | 'period_diff':
++                    if (
++                            isinstance(operands, list) and len(operands) == 2 and
++                            all(isinstance(opd, int) for opd in operands)
++                    ):
++                        if operator == 'period_add':
++                            return FDigits(_months_to_period(_period_to_months(operands[0]) + operands[1]))
++                        return FDigits(_period_to_months(operands[0]) - _period_to_months(operands[1]))
++                    expr = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
++                    expression = expr[0]
++                    expression.uninterpreted_func = FNumericScalar(operator, *expr[1:])
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

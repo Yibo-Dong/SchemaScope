@@ -1,0 +1,48 @@
+{
+  "mysql": {
+    "version": "8.0.43",
+    "sql_mode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+    "collation_server": "utf8mb4_0900_ai_ci"
+  },
+  "costs": [
+    {
+      "id": "table_count_1_count_nonnull_key",
+      "tables": 1,
+      "label": "EQ_C",
+      "legal_databases": 9,
+      "instances_checked": 9,
+      "exhausted": true,
+      "total_sec": 0.011938832933083177,
+      "enumeration_sec": 4.4208019971847534e-05,
+      "DDL_setup_sec": 0.006585082970559597,
+      "database_load_and_rollback_sec": 0.0024067482445389032,
+      "query_execution_and_fetch_sec": 0.002597544342279434
+    },
+    {
+      "id": "table_count_2_count_nonnull_key",
+      "tables": 2,
+      "label": "EQ_C",
+      "legal_databases": 137,
+      "instances_checked": 137,
+      "exhausted": true,
+      "total_sec": 0.08178908284753561,
+      "enumeration_sec": 0.0011884169653058052,
+      "DDL_setup_sec": 0.005538208177313209,
+      "database_load_and_rollback_sec": 0.05370933888480067,
+      "query_execution_and_fetch_sec": 0.02046433836221695
+    },
+    {
+      "id": "table_count_3_count_nonnull_key",
+      "tables": 3,
+      "label": "EQ_C",
+      "legal_databases": 2441,
+      "instances_checked": 2441,
+      "exhausted": true,
+      "total_sec": 1.7213674578815699,
+      "enumeration_sec": 0.044519750168547034,
+      "DDL_setup_sec": 0.009170250035822392,
+      "database_load_and_rollback_sec": 1.2816597677301615,
+      "query_execution_and_fetch_sec": 0.37473586411215365
+    }
+  ]
+}

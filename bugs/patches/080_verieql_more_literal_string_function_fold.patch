@@ -1,0 +1,107 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -69,6 +69,62 @@
+             return lhs == rhs
+         case 'neq':
+             return lhs != rhs
++    return None
++
++
++def _fold_literal_string_scalar(operator, operands):
++    if not isinstance(operands, list):
++        operands = [operands]
++    if any(opd == {'null': None} for opd in operands):
++        return FNull()
++    literal_values = []
++    for opd in operands:
++        if is_literal(opd):
++            literal_values.append(opd['literal'])
++        elif isinstance(opd, NumericType):
++            literal_values.append(opd)
++        else:
++            return None
++    try:
++        match operator:
++            case 'left':
++                if len(literal_values) == 2 and isinstance(literal_values[0], str) and isinstance(literal_values[1], NumericType):
++                    return literal_values[0][:int(literal_values[1])]
++            case 'right':
++                if len(literal_values) == 2 and isinstance(literal_values[0], str) and isinstance(literal_values[1], NumericType):
++                    return literal_values[0][-int(literal_values[1]):]
++            case 'repeat':
++                if len(literal_values) == 2 and isinstance(literal_values[0], str) and isinstance(literal_values[1], NumericType):
++                    return literal_values[0] * int(literal_values[1])
++            case 'reverse':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return literal_values[0][::-1]
++            case 'trim':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return literal_values[0].strip()
++            case 'ltrim':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return literal_values[0].lstrip()
++            case 'rtrim':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return literal_values[0].rstrip()
++            case 'ascii' | 'ord':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return ord(literal_values[0][0]) if literal_values[0] else 0
++            case 'hex':
++                if len(literal_values) == 1 and isinstance(literal_values[0], int):
++                    return format(literal_values[0], 'X')
++            case 'unhex':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    try:
++                        return bytes.fromhex(literal_values[0]).decode('latin1')
++                    except ValueError:
++                        return FNull()
++            case 'space':
++                if len(literal_values) == 1 and isinstance(literal_values[0], NumericType):
++                    return ' ' * int(literal_values[0])
++    except (TypeError, ValueError):
++        return None
+     return None
+ 
+ 
+@@ -1324,6 +1380,13 @@
+                     expression.uninterpreted_func = FLength()
+                     return expression
+                 case 'trim':
++                    folded = _fold_literal_string_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTrim()
+                     return expression
+@@ -1348,6 +1411,13 @@
+                     expression.uninterpreted_func = FReplace(*operands[1:])
+                     return expression
+                 case 'left':
++                    folded = _fold_literal_string_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FLeft(*operands[1:])
+                     return expression
+@@ -1357,6 +1427,13 @@
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate':
+                     if not isinstance(operands, list):
+                         operands = [operands]
++                    folded = _fold_literal_string_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FStringScalar(operator, *operands[1:])
+                     return expression

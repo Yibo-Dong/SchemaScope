@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1604,7 +1604,7 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTrim()
+                     return expression
+-                case 'substring' | 'substr':
++                case 'substring' | 'substr' | 'mid':
+                     if (
+                             isinstance(operands, list) and len(operands) in {2, 3} and
+                             is_literal(operands[0]) and isinstance(operands[0]['literal'], str) and

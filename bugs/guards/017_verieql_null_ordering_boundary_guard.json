@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F045",
+    "target_class": "null_ordering_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL claims sorting/list semantics, but this NULL-ordering boundary remains wrong after current-state retest. Not a small safe fix in this pass."
+  }
+]

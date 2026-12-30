@@ -1,0 +1,10 @@
+--- a/parsers/sql_parser.py
++++ b/parsers/sql_parser.py
+@@ -88,6 +88,7 @@
+         query = query.replace('$', '_DOLLAR_') \
+             .replace('IS TRUE', F'IS {IS_TRUE}').replace('IS NOT TRUE', F'IS NOT {IS_TRUE}') \
+             .replace('IS FALSE', F'IS {IS_FALSE}').replace('IS NOT FALSE', F'IS NOT {IS_FALSE}')
++        query = re.sub(r'\bAS\s+(?:UN)?SIGNED\b', 'AS INTEGER', query, flags=re.IGNORECASE)
+         # SELECT ALL -> SELECT
+         query = query.replace('SELECT ALL ', 'SELECT ')
+ 

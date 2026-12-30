@@ -1,0 +1,127 @@
+{
+  "example_id": "verieql/021",
+  "checker": "veriEQL",
+  "family_id": "021_verieql_orderby_boolean_key_coercion",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_null_ordering_boundary__sql_01__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T ORDER BY (val IS NOT NULL), val, id",
+      "SELECT id FROM T ORDER BY (val IS NULL), val, id"
+    ],
+    "dialect": "mysql",
+    "target_class": "null_ordering_boundary",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 77,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": null
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        1
+      ],
+      [
+        0
+      ]
+    ],
+    "q2_result": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "exception_type": "TypeError"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The visitor tried to order Boolean expressions with arithmetic comparisons. The patch gives Boolean sort keys a numeric order.",
+  "patch": "patches/021_verieql_orderby_boolean_key_coercion.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

@@ -1,0 +1,68 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1298,6 +1298,10 @@
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FLog()
+                     return expression
++                case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FTemporalExtract(operator)
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -54,6 +54,7 @@
+     FCeil,
+     FSqrt,
+     FLog,
++    FTemporalExtract,
+     UninterFunctionType,
+ )
+ 
+@@ -84,6 +85,7 @@
+     'FCeil',
+     'FSqrt',
+     'FLog',
++    'FTemporalExtract',
+     'UninterFunctionType',
+ 
+     'FInPredicate',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -14,6 +14,7 @@
+ from .numeric_funcs import FFloor, FCeil, FSqrt, FLog
+ from .round import FRound
+ from .string_funcs import FTrim, FSubstring, FReplace, FLeft
++from .temporal_funcs import FTemporalExtract
+ from .time import FTime
+ from .timestamp import FTimestamp
+ from .upper import FUpper
+@@ -24,7 +25,7 @@
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+                       FUpper | FLower | FLength | FTrim | FSubstring | \
+                       FReplace | FLeft | FFloor | FCeil | FSqrt | FLog | \
+-                      FNumeric | FFloat
++                      FTemporalExtract | FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -50,5 +51,6 @@
+     'FCeil',
+     'FSqrt',
+     'FLog',
++    'FTemporalExtract',
+     'UninterFunctionType',
+ ]
+--- /dev/null
++++ b/formulas/expressions/uniter_functions/temporal_funcs.py
+@@ -0,0 +1,8 @@
++from formulas import register_formula
++from formulas.expressions.uniter_functions.base_function import FUninterpretedFunction
++
++
++@register_formula('temporal_extract')
++class FTemporalExtract(FUninterpretedFunction):
++    def __init__(self, func_name):
++        super(FTemporalExtract, self).__init__(operands=[str(func_name).upper()])

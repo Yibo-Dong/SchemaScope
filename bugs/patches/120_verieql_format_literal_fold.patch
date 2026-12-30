@@ -1,0 +1,35 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -6,6 +6,7 @@
+ import math
+ import re
+ from copy import deepcopy, copy
++from decimal import Decimal, ROUND_HALF_UP
+ from typing import *
+ 
+ from ordered_set import OrderedSet
+@@ -286,6 +287,15 @@
+                             return None
+                         count = literal_values[4]
+                     return separator.join(on if bits & (1 << idx) else off for idx in range(count))
++            case 'format':
++                if (
++                        len(literal_values) >= 2 and isinstance(literal_values[0], NumericType) and
++                        isinstance(literal_values[1], int)
++                ):
++                    decimals = max(literal_values[1], 0)
++                    quant = Decimal('1').scaleb(-decimals)
++                    rounded = Decimal(str(literal_values[0])).quantize(quant, rounding=ROUND_HALF_UP)
++                    return f"{rounded:,.{decimals}f}"
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -1685,7 +1695,7 @@
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+                      'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
+-                     'insert' | 'make_set' | 'export_set' | 'soundex' | 'substring_index':
++                     'insert' | 'make_set' | 'export_set' | 'soundex' | 'substring_index' | 'format':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

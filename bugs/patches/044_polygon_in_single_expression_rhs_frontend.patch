@@ -1,0 +1,20 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -305,6 +305,8 @@
+                 return Not(null), Bool(False)
+         elif node.operator == 'in':
+             # rhs is a value set
++            if isinstance(node.args[1], Attribute | Expression):
++                node.args[1] = [node.args[1]]
+             if isinstance(node.args[1], list):
+                 lhs_val, lhs_null = node.args[0].accept(self)
+                 exp_pairs = []
+@@ -372,6 +374,8 @@
+             return val, Bool(False)
+         elif node.operator == 'nin':
+             # rhs is a value set
++            if isinstance(node.args[1], Attribute | Expression):
++                node.args[1] = [node.args[1]]
+             if isinstance(node.args[1], list):
+                 lhs_val, lhs_null = node.args[0].accept(self)
+                 exp_pairs = []

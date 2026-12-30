@@ -1,0 +1,134 @@
+{
+  "example_id": "qed/QG-0005",
+  "checker": "qed",
+  "family_id": "QG-0005-window_full_order_boundary",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_window_full_order_boundary__sql_01__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, val, ROW_NUMBER() OVER (ORDER BY val ASC) AS rn FROM T",
+      "SELECT id, val, ROW_NUMBER() OVER (ORDER BY val DESC) AS rn FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "window_full_order_boundary",
+    "features": [
+      "ordering_limit",
+      "semantic_template",
+      "window"
+    ]
+  },
+  "certification": {
+    "instances_checked": 75,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": 0
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        2
+      ]
+    ],
+    "q2_result": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        -1,
+        2
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The window model omits the direction that determines ROW_NUMBER.",
+  "guard": "guards/023_qed_residual_scope_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

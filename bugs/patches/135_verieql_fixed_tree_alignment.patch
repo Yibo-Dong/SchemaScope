@@ -1,0 +1,112 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -239,6 +239,9 @@
+             case 'soundex':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return _mysql_soundex(literal_values[0])
++            case 'crc32':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return zlib.crc32(literal_values[0].encode()) & 0xffffffff
+             case 'substring_index':
+                 if (
+                         len(literal_values) == 3 and isinstance(literal_values[0], str) and
+@@ -251,6 +254,15 @@
+                     if count > 0:
+                         return delimiter.join(parts[:count])
+                     return delimiter.join(parts[count:])
++            case 'format':
++                if (
++                        len(literal_values) >= 2 and isinstance(literal_values[0], NumericType) and
++                        isinstance(literal_values[1], int)
++                ):
++                    decimals = max(literal_values[1], 0)
++                    quant = Decimal('1').scaleb(-decimals)
++                    rounded = Decimal(str(literal_values[0])).quantize(quant, rounding=ROUND_HALF_UP)
++                    return f"{rounded:,.{decimals}f}"
+             case 'to_base64':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return base64.b64encode(literal_values[0].encode()).decode()
+@@ -298,18 +310,6 @@
+                             return None
+                         count = literal_values[4]
+                     return separator.join(on if bits & (1 << idx) else off for idx in range(count))
+-            case 'format':
+-                if (
+-                        len(literal_values) >= 2 and isinstance(literal_values[0], NumericType) and
+-                        isinstance(literal_values[1], int)
+-                ):
+-                    decimals = max(literal_values[1], 0)
+-                    quant = Decimal('1').scaleb(-decimals)
+-                    rounded = Decimal(str(literal_values[0])).quantize(quant, rounding=ROUND_HALF_UP)
+-                    return f"{rounded:,.{decimals}f}"
+-            case 'crc32':
+-                if len(literal_values) == 1 and isinstance(literal_values[0], str):
+-                    return zlib.crc32(literal_values[0].encode()) & 0xffffffff
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -342,6 +342,8 @@
+         operands = operands[0]
+     if not (is_literal(operands) and isinstance(operands['literal'], str)):
+         return None
++    if operator == 'json_quote':
++        return json.dumps(operands['literal'])
+     try:
+         parsed = json.loads(operands['literal'])
+         valid = True
+@@ -379,8 +381,6 @@
+             if isinstance(parsed, str):
+                 return parsed
+             return str(parsed)
+-        case 'json_quote':
+-            return json.dumps(operands['literal'])
+     return None
+ 
+ 
+@@ -1723,14 +1723,22 @@
+                     expression.uninterpreted_func = FStringScalar(operator, *operands[1:])
+                     return expression
+                 case 'floor':
++                    if isinstance(operands, NumericType):
++                        return FDigits(math.floor(operands))
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FFloor()
+                     return expression
+                 case 'ceil' | 'ceiling':
++                    if isinstance(operands, NumericType):
++                        return FDigits(math.ceil(operands))
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FCeil()
+                     return expression
+                 case 'sqrt':
++                    if isinstance(operands, NumericType) and operands >= 0:
++                        root = int(operands ** 0.5)
++                        if root * root == operands:
++                            return FDigits(root)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FSqrt()
+                     return expression
+@@ -1836,6 +1844,12 @@
+                                 return FDigits(0)
+                             if operator == 'exp' and operands == 0:
+                                 return FDigits(1)
++                            if operator in {'sin', 'tan', 'asin', 'atan'} and operands == 0:
++                                return FDigits(0)
++                            if operator == 'cos' and operands == 0:
++                                return FDigits(1)
++                            if operator == 'acos' and operands == 1:
++                                return FDigits(0)
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression
+--- a/parsers/sql_parser.py
++++ b/parsers/sql_parser.py
+@@ -139,8 +139,6 @@
+                             if re.match(r'\d+ DAY', v):
+                                 v = ''.join(char for char in v if str.isdigit(char))
+                                 v = int(v)
+-                                    # else:
+-                                    #     v = re.sub(r'\s|-', '_', v)
+                             # else:
+                             #     v = re.sub(r'\s|-', '_', v)
+                         elif isinstance(v, list):

@@ -1,0 +1,115 @@
+{
+  "example_id": "verieql/094",
+  "checker": "veriEQL",
+  "family_id": "094_verieql_preserve_quoted_literal_case",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_mysql_literal_string_case_sensitivity__neq_projection_002__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT 'abc' AS lit_a FROM T WHERE id >= 0",
+      "SELECT 'ABC' AS lit_a FROM T WHERE id >= 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "string_literal_scalar_projection",
+    "features": [
+      "literal_constant",
+      "scalar_expression",
+      "semantic_template",
+      "string_function"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        "abc"
+      ]
+    ],
+    "q2_result": [
+      [
+        "ABC"
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "Frontend/parser gap",
+  "rationale": "Normalizing SQL text to uppercase also changed the contents of quoted literals. Preserve those literals in the parser.",
+  "patch": "patches/094_verieql_preserve_quoted_literal_case.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

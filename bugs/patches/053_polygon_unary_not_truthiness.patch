@@ -1,0 +1,14 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -254,7 +254,10 @@
+                     vals[i] = EnsureInt(vals[i])
+                 val = node.operator_callable()(*vals)
+                 return val, null
+-            elif node.operator in ['add', 'sub', 'mul', 'div', 'neg', 'not']:
++            elif node.operator == 'not':
++                val = Not(EnsureBool(vals[0]))
++                return val, null
++            elif node.operator in ['add', 'sub', 'mul', 'div', 'neg']:
+                 val = node.operator_callable()(*vals)
+                 # division by zero = NULL
+                 if node.operator == 'div':

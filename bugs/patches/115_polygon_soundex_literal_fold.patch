@@ -1,0 +1,42 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -17,6 +17,29 @@
+ 
+ IS_TRUE = "__SQL_IS_TRUE__"
+ IS_FALSE = "__SQL_IS_FALSE__"
++
++
++def _mysql_soundex(value):
++    if value == '':
++        return ''
++    codes = {
++        **dict.fromkeys('BFPV', '1'),
++        **dict.fromkeys('CGJKQSXZ', '2'),
++        **dict.fromkeys('DT', '3'),
++        'L': '4',
++        **dict.fromkeys('MN', '5'),
++        'R': '6',
++    }
++    first = value[0].upper()
++    result = [first]
++    previous = codes.get(first, '')
++    for ch in value[1:].upper():
++        code = codes.get(ch, '')
++        if code and code != previous:
++            result.append(code)
++        if ch not in 'HW':
++            previous = code
++    return ''.join(result)[:4].ljust(4, '0')
+ 
+ 
+ def _literal_mysql_div(node):
+@@ -264,6 +287,9 @@
+     if node.operator == 'json_quote':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             return Int(visitor.env.string_hash(json.dumps(node.args[0].value))), Bool(False)
++    if node.operator == 'soundex':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(visitor.env.string_hash(_mysql_soundex(node.args[0].value))), Bool(False)
+     if node.operator == 'to_base64':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = base64.b64encode(node.args[0].value.encode()).decode()

@@ -1,0 +1,11 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F017",
+    "target_class": "aggregate_value_relation",
+    "failure_class": "",
+    "features": [],
+    "statuses": [],
+    "reason": "With finite-domain constraints applied, VeriEQL still returns EQ for AVG(val) versus SUM(val)/COUNT(*) cases whose distinguishing outputs are fractional; route this aggregate numeric/NULL modeling boundary to UNKNOWN."
+  }
+]

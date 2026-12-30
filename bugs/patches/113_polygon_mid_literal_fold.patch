@@ -1,0 +1,11 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -89,7 +89,7 @@
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = node.args[0].value.lower() if node.operator in ['lower', 'lcase'] else node.args[0].value.upper()
+             return Int(visitor.env.string_hash(value)), Bool(False)
+-    if node.operator in ['substring', 'substr']:
++    if node.operator in ['substring', 'substr', 'mid']:
+         if (
+                 len(node.args) in {2, 3} and
+                 isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and

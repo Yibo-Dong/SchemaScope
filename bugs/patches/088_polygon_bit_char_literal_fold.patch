@@ -1,0 +1,18 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -219,6 +219,15 @@
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = node.args[0].value.replace("\\", "\\\\").replace("'", "\\'")
+             return Int(visitor.env.string_hash(f"'{value}'")), Bool(False)
++    if node.operator == 'bit_length':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(len(node.args[0].value.encode()) * 8), Bool(False)
++    if node.operator == 'octet_length':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(len(node.args[0].value.encode())), Bool(False)
++    if node.operator == 'char':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            return Int(visitor.env.string_hash(chr(node.args[0].value))), Bool(False)
+     if node.operator == 'md5':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = hashlib.md5(node.args[0].value.encode()).hexdigest()

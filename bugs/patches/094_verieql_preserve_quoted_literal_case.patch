@@ -1,0 +1,46 @@
+--- a/parsers/sql_parser.py
++++ b/parsers/sql_parser.py
+@@ -81,6 +81,34 @@
+         " a + b -c"
+         "GroupByTable: 10k"
+         pass
++
++    @staticmethod
++    def _upper_sql_outside_quotes(query: str) -> str:
++        chars = []
++        quote = None
++        i = 0
++        while i < len(query):
++            ch = query[i]
++            if quote is None:
++                if ch in {"'", '"', '`'}:
++                    quote = ch
++                    chars.append(ch)
++                else:
++                    chars.append(ch.upper())
++                i += 1
++                continue
++            chars.append(ch)
++            if ch == "\\" and quote in {"'", '"'} and i + 1 < len(query):
++                i += 1
++                chars.append(query[i])
++            elif ch == quote:
++                if quote in {"'", '"'} and i + 1 < len(query) and query[i + 1] == quote:
++                    i += 1
++                    chars.append(query[i])
++                else:
++                    quote = None
++            i += 1
++        return ''.join(chars)
+ 
+     def parse(self, query: str, dialect=DIALECT.ALL):
+         # preprocessing
+@@ -151,7 +179,7 @@
+             return obj
+ 
+         try:
+-            query = str.upper(query)
++            query = self._upper_sql_outside_quotes(query)
+             if re.search(VALUES_REGEX, query) is not None:
+                 if dialect not in {DIALECT.ALL, DIALECT.PSQL, DIALECT.POSTGRESQL}:
+                     raise NotImplementedError(f"Only PostgreSQL supports VALUES, but your dialect is {dialect}")

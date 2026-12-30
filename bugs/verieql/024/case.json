@@ -1,0 +1,94 @@
+{
+  "example_id": "verieql/024",
+  "checker": "veriEQL",
+  "family_id": "024_verieql_not_numeric_literal_truthiness",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_not_nonzero_numeric_literal_truthiness_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE NOT 1",
+      "SELECT id FROM T WHERE 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "not_numeric_literal_truthiness",
+    "features": [
+      "boolean_not",
+      "numeric_literal",
+      "semantic_template",
+      "where"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Folding NOT on a numeric literal must yield true for zero and false for nonzero.",
+  "patch": "patches/024_verieql_not_numeric_literal_truthiness.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

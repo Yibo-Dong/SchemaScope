@@ -1,0 +1,28 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -5,6 +5,7 @@
+ import json
+ import time
+ import zlib
++from decimal import Decimal, ROUND_HALF_UP
+ 
+ from polygon.ast.expressions.attribute import Attribute
+ from polygon.ast.expressions.expression import Expression
+@@ -384,6 +385,17 @@
+                     return None
+                 count = node.args[4].value
+             result = separator.join(on if bits & (1 << idx) else off for idx in range(count))
++            return Int(visitor.env.string_hash(result)), Bool(False)
++    if node.operator == 'format':
++        if (
++                len(node.args) >= 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int | float) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            decimals = max(node.args[1].value, 0)
++            quant = Decimal('1').scaleb(-decimals)
++            rounded = Decimal(str(node.args[0].value)).quantize(quant, rounding=ROUND_HALF_UP)
++            result = f"{rounded:,.{decimals}f}"
+             return Int(visitor.env.string_hash(result)), Bool(False)
+     return None
+ 

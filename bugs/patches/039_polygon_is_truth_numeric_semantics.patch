@@ -1,0 +1,72 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -30,6 +30,8 @@
+ SQL_NULL = {"null": None}
+ SPACE_STRING = "__SPACE_STRING__"
+ TMP_PLACEHOLDER = "TEMPORARY_PLACEHOLDER"
++IS_TRUE = "__SQL_IS_TRUE__"
++IS_FALSE = "__SQL_IS_FALSE__"
+ NULL_REGEX = r'([a-zA-Z_\.\$]+\s+(<>|=|!=)\s+NULL)|(NULL\s+(<>|=|!=)\s+[a-zA-Z_\.\$]+)'
+ FROM_REGEX = r'FROM \([a-zA-Z0-9]+\)'
+ VALUES_REGEX = r'\(VALUES\s*\(\S+\s*\S*(\s*,\s*\S+\s*\S*)*\)(\s*,\s*\(\S+\s*\S*(\s*,\s*\S+\s*\S*)*\))*\)'
+@@ -114,6 +116,9 @@
+ 
+     def parse(self, query: str):
+         # preprocessing
++
++        query = query.replace('IS TRUE', f'IS {IS_TRUE}').replace('IS NOT TRUE', f'IS NOT {IS_TRUE}') \
++            .replace('IS FALSE', f'IS {IS_FALSE}').replace('IS NOT FALSE', f'IS NOT {IS_FALSE}')
+ 
+         # SELECT ALL -> SELECT
+         query = query.replace('SELECT ALL ', 'SELECT ')
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -10,6 +10,9 @@
+ 
+ from polygon.ast.expressions.operator import Operator
+ from polygon.variables import Variable
++
++IS_TRUE = "__SQL_IS_TRUE__"
++IS_FALSE = "__SQL_IS_FALSE__"
+ 
+ 
+ def Max(args):
+@@ -165,9 +168,8 @@
+         self.tuple_idx = None
+         self.env = env
+         self.outer_tuple_id = outer_tuple_id
+-
+-        if projected_list is not None:
+-            self.projected_list = projected_list
++        self.projected_list = projected_list
++
+         self.subquery_table_map = {}
+ 
+     def expression_for_tuple(self, exp, idx: int):
+@@ -223,6 +225,26 @@
+             if node.operator == 'not_like':
+                 val = Not(val)
+             return val, null
++        is_true_false_marker = len(node.args) == 2 and (
++                (
++                        isinstance(node.args[1], Literal) and node.args[1].value in [IS_TRUE, IS_FALSE]
++                ) or (
++                        isinstance(node.args[1], Attribute) and node.args[1].name.upper() in [IS_TRUE, IS_FALSE]
++                )
++        )
++        if node.operator in ['eq', 'neq'] and is_true_false_marker:
++            lhs_val, lhs_null = node.args[0].accept(self)
++            lhs_bool = EnsureBool(lhs_val)
++            marker = node.args[1].value if isinstance(node.args[1], Literal) else node.args[1].name.upper()
++            if marker == IS_TRUE and node.operator == 'eq':
++                val = And([Not(lhs_null), lhs_bool])
++            elif marker == IS_TRUE and node.operator == 'neq':
++                val = Or([lhs_null, Not(lhs_bool)])
++            elif marker == IS_FALSE and node.operator == 'eq':
++                val = And([Not(lhs_null), Not(lhs_bool)])
++            else:
++                val = Or([lhs_null, lhs_bool])
++            return val, Bool(False)
+         if isinstance(node.operator_callable, Operator):
+             args = [arg.accept(self) for arg in node.args]
+             vals = [val for val, _ in args]

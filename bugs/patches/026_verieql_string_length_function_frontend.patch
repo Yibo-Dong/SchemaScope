@@ -1,0 +1,69 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1252,6 +1252,10 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FLower() if operator == 'lower' else FUpper()
+                     return expression
++                case 'length' | 'char_length' | 'character_length':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FLength()
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -37,6 +37,7 @@
+     FTimestamp,
+     FCast,
+     FInteger,
++    FLength,
+     FDouble,
+     FFloat,
+     FBoolean,
+@@ -58,6 +59,7 @@
+     'FTimestamp',
+     'FCast',
+     'FInteger',
++    'FLength',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -8,6 +8,7 @@
+ from .double import FDouble
+ from .float import FFloat
+ from .integer import FInteger
++from .length import FLength
+ from .lower import FLower
+ from .numeric import FNumeric
+ from .round import FRound
+@@ -19,7 +20,7 @@
+ UninterFunctionType = FUninterpretedFunction | \
+                       FRound | FTime | FDate | FTimestamp | FCast | \
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+-                      FUpper | FLower | FNumeric | FFloat
++                      FUpper | FLower | FLength | FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -28,6 +29,7 @@
+     'FTimestamp',
+     'FCast',
+     'FInteger',
++    'FLength',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+--- /dev/null
++++ b/formulas/expressions/uniter_functions/length.py
+@@ -0,0 +1,8 @@
++from formulas import register_formula
++from formulas.expressions.uniter_functions.base_function import FUninterpretedFunction
++
++
++@register_formula('length')
++class FLength(FUninterpretedFunction):
++    def __init__(self):
++        super(FLength, self).__init__(operands=['LENGTH'])

@@ -1,0 +1,11 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -751,7 +751,7 @@
+                 raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',
+-                'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex'
++                'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex', 'space'
+             ]:
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)

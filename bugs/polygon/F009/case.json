@@ -1,0 +1,119 @@
+{
+  "example_id": "polygon/F009",
+  "checker": "polygon",
+  "family_id": "F009",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_order_direction_limit_boundary__sql_01__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T ORDER BY id ASC LIMIT 1",
+      "SELECT id FROM T ORDER BY id DESC LIMIT 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "order_direction_limit_boundary",
+    "features": [
+      "ordering_limit",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 74,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        0
+      ]
+    ],
+    "q2_result": [
+      [
+        1
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The guard covers ASC and DESC orderings that select different rows under LIMIT.",
+  "guard": "guards/004_polygon_order_direction_limit_boundary_guard.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

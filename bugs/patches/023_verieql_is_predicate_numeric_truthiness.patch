@@ -1,0 +1,24 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -2082,8 +2082,8 @@
+             else:
+                 attr_tuple = self.visit(condition.value)(*args, **kwargs)
+                 # only return true/false
+-                if isinstance(attr_tuple.VALUE, ExcutableType):
+-                    attr_tuple.VALUE = attr_tuple.VALUE == Z3_0
++                if isinstance(attr_tuple.VALUE, ArithRef | NumericType) and not isinstance(attr_tuple.VALUE, BoolRef | bool):
++                    attr_tuple.VALUE = attr_tuple.VALUE != Z3_0
+                 return FExpressionTuple(Z3_FALSE, And(Not(attr_tuple.NULL), Not(attr_tuple.VALUE)))
+ 
+         return _f
+@@ -2094,8 +2094,8 @@
+         def _f(*args, **kwargs):
+             attr_tuple = self.visit(condition.value)(*args, **kwargs)
+             # only return true/false
+-            if isinstance(attr_tuple.VALUE, ExcutableType):
+-                attr_tuple.VALUE = attr_tuple.VALUE == Z3_0
++            if isinstance(attr_tuple.VALUE, ArithRef | NumericType) and not isinstance(attr_tuple.VALUE, BoolRef | bool):
++                attr_tuple.VALUE = attr_tuple.VALUE != Z3_0
+             return FExpressionTuple(Z3_FALSE, Or(attr_tuple.NULL, Not(attr_tuple.VALUE)))
+ 
+         return _f

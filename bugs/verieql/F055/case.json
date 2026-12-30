@@ -1,0 +1,94 @@
+{
+  "example_id": "verieql/F055",
+  "checker": "veriEQL",
+  "family_id": "F055",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_case_unknown_count_null_boundary_005__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(CASE WHEN val = NULL THEN 1 END) FROM T",
+      "SELECT COUNT(NULL) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "case_aggregate_else_boundary",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The guarded COUNT(NULL) comparison requires zero for an aggregate over a constant NULL argument.",
+  "guard": "guards/025_clean_replay_residual_guard_extensions.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

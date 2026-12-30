@@ -1,0 +1,64 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -150,6 +150,51 @@
+     if node.operator == 'space':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
+             return Int(visitor.env.string_hash(' ' * node.args[0].value)), Bool(False)
++    return None
++
++
++def _literal_json_function(node, visitor):
++    if len(node.args) != 1 or not isinstance(node.args[0], Literal):
++        return None
++    value = node.args[0].value
++    if value is None:
++        return Int(0), Bool(True)
++    if not isinstance(value, str):
++        return None
++    try:
++        parsed = json.loads(value)
++        valid = True
++    except json.JSONDecodeError:
++        parsed = None
++        valid = False
++    if node.operator == 'json_valid':
++        return Int(int(valid)), Bool(False)
++    if not valid:
++        return Int(0), Bool(True)
++    if node.operator == 'json_length':
++        if isinstance(parsed, dict | list):
++            return Int(len(parsed)), Bool(False)
++        return Int(1), Bool(False)
++    if node.operator == 'json_type':
++        if isinstance(parsed, dict):
++            result = 'OBJECT'
++        elif isinstance(parsed, list):
++            result = 'ARRAY'
++        elif isinstance(parsed, str):
++            result = 'STRING'
++        elif isinstance(parsed, bool):
++            result = 'BOOLEAN'
++        elif parsed is None:
++            result = 'NULL'
++        elif isinstance(parsed, int):
++            result = 'INTEGER'
++        else:
++            result = 'DOUBLE'
++        return Int(visitor.env.string_hash(result)), Bool(False)
++    if node.operator == 'json_unquote':
++        if isinstance(parsed, str):
++            return Int(visitor.env.string_hash(parsed)), Bool(False)
++        return Int(visitor.env.string_hash(str(parsed))), Bool(False)
+     return None
+ 
+ 
+@@ -655,6 +700,9 @@
+             literal_string_result = _literal_string_function(node, self)
+             if literal_string_result is not None:
+                 return literal_string_result
++            literal_json_result = _literal_json_function(node, self)
++            if literal_json_result is not None:
++                return literal_json_result
+ 
+             if node.operator == 'abs':
+                 val, null = node.args[0].accept(self)

@@ -1,0 +1,94 @@
+{
+  "example_id": "verieql/RG-0046",
+  "checker": "veriEQL",
+  "family_id": "RG-0046-verieql-count_literal_null_zero",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_count_literal_null_zero__plain_and_distinct_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(NULL) FROM T",
+      "SELECT COUNT(*) * 0 FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "count_literal_null_zero",
+    "features": [
+      "aggregation",
+      "count",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Both COUNT(NULL) and COUNT(DISTINCT NULL) must return zero.",
+  "guard": "guards/022_expanded_non_qed_residual_boundary_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

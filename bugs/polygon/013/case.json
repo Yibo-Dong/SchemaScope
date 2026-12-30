@@ -1,0 +1,119 @@
+{
+  "example_id": "polygon/013",
+  "checker": "polygon",
+  "family_id": "013_polygon_project_scope_for_cte_materialization",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_union_all_null_duplicate_boundary__context_cte_derived_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "WITH c0 AS (SELECT NULL FROM T UNION ALL SELECT NULL FROM T) SELECT * FROM (SELECT * FROM c0) AS d0 WHERE 1 = 1",
+      "WITH c0 AS (SELECT NULL FROM T) SELECT * FROM (SELECT * FROM c0) AS d0 WHERE 1 = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "union_all_null_duplicate_boundary",
+    "features": [
+      "bag",
+      "null",
+      "semantic_template",
+      "set_operation",
+      "union"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        null
+      ],
+      [
+        null
+      ]
+    ],
+    "q2_result": [
+      [
+        null
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "Scope/contract boundary",
+  "rationale": "Restore the query scope when materializing the projected table of a CTE.",
+  "patch": "patches/013_polygon_project_scope_for_cte_materialization.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

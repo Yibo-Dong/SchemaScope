@@ -1,0 +1,28 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -1383,13 +1383,15 @@
+             for attribute, ascending in zip(order_keys, formulas.ascending_flags):
+                 attr_x = self.visit(attribute)(x)
+                 attr_y = self.visit(attribute)(y)
++                x_value = If(attr_x.VALUE, Z3_1, Z3_0) if isinstance(attr_x.VALUE, BoolRef | bool) else attr_x.VALUE
++                y_value = If(attr_y.VALUE, Z3_1, Z3_0) if isinstance(attr_y.VALUE, BoolRef | bool) else attr_y.VALUE
+                 if ascending:
+                     formula = And(
+                         Not(self._DEL(x)), Not(self._DEL(y)),
+                         Or(
+                             # attr_y.NULL,
+                             And(Not(attr_x.NULL), attr_y.NULL),  # NULL, NULL
+-                            And(Not(attr_x.NULL), Not(attr_y.NULL), attr_x.VALUE > attr_y.VALUE),
++                            And(Not(attr_x.NULL), Not(attr_y.NULL), x_value > y_value),
+                         )
+                     )
+                 else:
+@@ -1398,7 +1400,7 @@
+                         Or(
+                             # attr_x.NULL,
+                             And(attr_x.NULL, Not(attr_y.NULL)),  # NULL, NULL
+-                            And(Not(attr_x.NULL), Not(attr_y.NULL), attr_x.VALUE < attr_y.VALUE),
++                            And(Not(attr_x.NULL), Not(attr_y.NULL), x_value < y_value),
+                         )
+                     )
+                 if len(should_equality_next_col) > 0:

@@ -1,0 +1,38 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -199,6 +199,26 @@
+             case 'json_quote':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return json.dumps(literal_values[0])
++            case 'conv':
++                if (
++                        len(literal_values) == 3 and
++                        isinstance(literal_values[1], int) and isinstance(literal_values[2], int)
++                ):
++                    value, from_base, to_base = literal_values
++                    if not 2 <= from_base <= 36 or not 2 <= to_base <= 36:
++                        return FNull()
++                    try:
++                        number = int(str(value), from_base)
++                    except ValueError:
++                        return FNull()
++                    alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
++                    if number == 0:
++                        return '0'
++                    digits = []
++                    while number:
++                        number, digit = divmod(number, to_base)
++                        digits.append(alphabet[digit])
++                    return ''.join(reversed(digits))
+     except (TypeError, ValueError):
+         return None
+     return None
+@@ -1566,7 +1586,7 @@
+                      'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+-                     'bit_length' | 'octet_length' | 'strcmp':
++                     'bit_length' | 'octet_length' | 'strcmp' | 'conv':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

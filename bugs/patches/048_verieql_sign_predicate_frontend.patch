@@ -1,0 +1,19 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1320,7 +1320,15 @@
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FLog()
+                     return expression
+-                case 'sin' | 'cos' | 'tan' | 'sign' | 'degrees' | 'radians' | \
++                case 'sign':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    return FCasePredicate([
++                        eval_operation(FOperator('gt'), [expression, FDigits(0)]), FDigits(1),
++                        eval_operation(FOperator('lt'), [expression, FDigits(0)]), FDigits(-1),
++                        eval_operation(FOperator('eq'), [expression, FDigits(0)]), FDigits(0),
++                        FNull(),
++                    ])
++                case 'sin' | 'cos' | 'tan' | 'degrees' | 'radians' | \
+                      'exp' | 'acos' | 'asin' | 'atan' | 'atan2' | 'cot':
+                     if isinstance(operands, list):
+                         expression = self.parse_expression(operands[0], ctx, **kwargs)

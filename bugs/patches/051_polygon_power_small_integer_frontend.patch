@@ -1,0 +1,20 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -657,9 +657,15 @@
+                     raise NotImplementedError
+ 
+             if node.operator == 'power':
+-                if not isinstance(node.args[0], Literal) or not isinstance(node.args[1], Literal):
++                base_val, base_null = node.args[0].accept(self)
++                _, exponent_null = node.args[1].accept(self)
++                if not isinstance(node.args[1], Literal) or node.args[1].value not in [0, 1, 2]:
+                     raise NotImplementedError
+-                return node.args[0].value ** node.args[1].value, Bool(False)
++                if node.args[1].value == 0:
++                    return Int(1), Or([base_null, exponent_null])
++                if node.args[1].value == 1:
++                    return base_val, Or([base_null, exponent_null])
++                return base_val * base_val, Or([base_null, exponent_null])
+ 
+             if node.operator == 'cast':
+                 return node.args[0].accept(self)

@@ -1,0 +1,61 @@
+diff --git a/src/pipeline/relation.rs b/src/pipeline/relation.rs
+index 1d6d0e7..c3cee6a 100644
+--- a/src/pipeline/relation.rs
++++ b/src/pipeline/relation.rs
+@@ -392,21 +392,23 @@ impl Eval<Relation, syntax::Relation> for Env<'_> {
+ 					let arg_subst = subst + &source_vars;
+ 					let arg_env = Env(schemas, &arg_subst, inner_lvl + source_scope.len());
+ 					let inner_vars = vars(body_lvl, inner_scope.clone());
+-					let matches = inner_vars
+-						.iter()
+-						.zip(agg.args)
+-						.map(|(v, arg)| Logic::Eq(v.clone(), arg_env.eval(arg)));
+-					let body = UExpr::sum(
+-						source_scope.clone(),
+-						UExpr::pred(matches.product())
+-							* grouped(inner_lvl + source_scope.len(), source_vars),
+-					);
+-					let body = if agg.ignore_nulls {
+-						let conditions = inner_vars.iter().map(|v| !v.clone().is_null());
+-						UExpr::pred(conditions.product()) * body
+-					} else {
+-						body
+-					};
++						let matches = inner_vars
++							.iter()
++							.zip(agg.args)
++							.map(|(v, arg)| Logic::Eq(v.clone(), arg_env.eval(arg)));
++						let body = UExpr::sum(
++							source_scope.clone(),
++							UExpr::pred(matches.product())
++								* grouped(inner_lvl + source_scope.len(), source_vars),
++						);
++						let count_star = agg.op == "COUNT" && inner_scope.is_empty();
++						let ignore_nulls = agg.ignore_nulls || (agg.op == "COUNT" && !count_star);
++						let body = if ignore_nulls {
++							let conditions = inner_vars.iter().map(|v| !v.clone().is_null());
++							UExpr::pred(conditions.product()) * body
++						} else {
++							body
++						};
+ 					let body = if agg.distinct { UExpr::squash(body) } else { body };
+ 					use shared::Expr::{Agg, HOp};
+ 					match agg.op.as_str() {
+@@ -484,13 +486,15 @@ fn default_ignore_nulls() -> bool {
+ impl Eval<(AggCall, Relation), syntax::Expr> for Env<'_> {
+ 	fn eval(self, (agg, rel): (AggCall, Relation)) -> syntax::Expr {
+ 		let args = agg.args;
++		let count_star = agg.op == "COUNT" && args.is_empty();
++		let ignore_nulls = agg.ignore_nulls || (agg.op == "COUNT" && !count_star);
+ 		let source = match agg.op.as_str() {
+-			"COUNT" if args.is_empty() => rel,
++			"COUNT" if count_star => rel,
+ 			_ => Relation::Project { columns: args, source: rel.into() },
+ 		};
+ 		let Env(_, _, lvl) = self;
+ 		let Lambda(scope, body) = self.eval(source);
+-		let body = if agg.ignore_nulls {
++		let body = if ignore_nulls {
+ 			let conditions = vars(lvl, scope.clone()).into_iter().map(|v| !v.is_null());
+ 			UExpr::pred(conditions.product()) * body
+ 		} else {

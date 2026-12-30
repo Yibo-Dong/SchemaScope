@@ -1,0 +1,17 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -850,6 +850,14 @@
+             if node.operator in ['year', 'month', 'day', 'dayofmonth', 'hour', 'minute', 'second']:
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
++                if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, datetime.date):
++                    value = node.args[0].value
++                    if node.operator == 'year':
++                        return Int(value.year), Bool(False)
++                    if node.operator == 'month':
++                        return Int(value.month), Bool(False)
++                    if node.operator in ['day', 'dayofmonth']:
++                        return Int(value.day), Bool(False)
+                 raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',

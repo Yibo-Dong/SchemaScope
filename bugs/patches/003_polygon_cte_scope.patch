@@ -1,0 +1,10 @@
+--- a/polygon/visitors/query_encoder.py
++++ b/polygon/visitors/query_encoder.py
+@@ -41,6 +41,7 @@
+             for cte_name, cte_query in node.cte.items():
+                 table = cte_query.accept(self)
+                 table.table_name = cte_name
++                table.scope = self.env.curr_query_id
+                 for column in table:
+                     column.table_name = cte_name
+ 

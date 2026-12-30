@@ -1,0 +1,18 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F023",
+    "target_class": "having_case_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "empty_input",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL claims GROUP/HAVING support, but encoder.py explicitly treats HAVING without GROUP BY as WHERE. Correct source fix is not small because SQL HAVING must filter the implicit aggregate row after aggregation, including empty-input aggregate pity tuples."
+  }
+]

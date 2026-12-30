@@ -1,0 +1,122 @@
+{
+  "example_id": "polygon/RG-0043",
+  "checker": "polygon",
+  "family_id": "RG-0043-polygon-window_rank_filter",
+  "kind": "guard",
+  "case": {
+    "id": "atomic_neq_window_rank_filter_order_direction_s001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, val FROM (SELECT id, val, ROW_NUMBER() OVER (PARTITION BY val ORDER BY id ASC) AS rn FROM T WHERE (id >= 0) AND (id >= 0)) AS sub WHERE rn = 1",
+      "SELECT id, val FROM (SELECT id, val, ROW_NUMBER() OVER (PARTITION BY val ORDER BY id DESC) AS rn FROM T WHERE (id >= 0) AND (id >= 0)) AS sub WHERE rn = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "window_rank_filter",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "window"
+    ]
+  },
+  "certification": {
+    "instances_checked": 74,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        0,
+        -1
+      ]
+    ],
+    "q2_result": [
+      [
+        1,
+        -1
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Selecting the first ranked row in a partition depends on the ordering direction.",
+  "guard": "guards/022_expanded_non_qed_residual_boundary_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

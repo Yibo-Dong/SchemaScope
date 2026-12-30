@@ -1,0 +1,50 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1,7 +1,9 @@
+ import datetime
+ import functools
++import hashlib
+ import json
+ import time
++import zlib
+ 
+ from polygon.ast.expressions.attribute import Attribute
+ from polygon.ast.expressions.expression import Expression
+@@ -217,6 +219,37 @@
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = node.args[0].value.replace("\\", "\\\\").replace("'", "\\'")
+             return Int(visitor.env.string_hash(f"'{value}'")), Bool(False)
++    if node.operator == 'md5':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = hashlib.md5(node.args[0].value.encode()).hexdigest()
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'sha1':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = hashlib.sha1(node.args[0].value.encode()).hexdigest()
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'sha2':
++        if (
++                len(node.args) == 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            algorithms = {
++                224: hashlib.sha224,
++                256: hashlib.sha256,
++                384: hashlib.sha384,
++                512: hashlib.sha512,
++                0: hashlib.sha256,
++            }
++            if node.args[1].value not in algorithms:
++                return Int(0), Bool(True)
++            value = algorithms[node.args[1].value](node.args[0].value.encode()).hexdigest()
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'crc32':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(zlib.crc32(node.args[0].value.encode()) & 0xffffffff), Bool(False)
++    if node.operator == 'json_quote':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            return Int(visitor.env.string_hash(json.dumps(node.args[0].value))), Bool(False)
+     return None
+ 
+ 

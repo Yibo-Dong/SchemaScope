@@ -1,0 +1,110 @@
+{
+  "example_id": "polygon/F041",
+  "checker": "polygon",
+  "family_id": "F041",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_null_ordering_position__context_derived_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT * FROM (SELECT val FROM (SELECT id, val, info, ROW_NUMBER() OVER (ORDER BY val, id) AS rn FROM T WHERE (id >= 0) AND (id >= 0)) AS W WHERE rn = 1) AS d0 WHERE 1 = 1",
+      "SELECT * FROM (SELECT val FROM (SELECT id, val, info, ROW_NUMBER() OVER (ORDER BY val, id) AS rn FROM T WHERE (id >= 0) AND (id >= 0)) AS W WHERE rn = 2) AS d0 WHERE 1 = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "null_ordering_position",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        -1
+      ]
+    ],
+    "q2_result": []
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Filtering on different ROW_NUMBER positions after ordering nullable values can change the selected row.",
+  "guard": "guards/016_polygon_null_ordering_position_guard.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

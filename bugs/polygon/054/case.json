@@ -1,0 +1,115 @@
+{
+  "example_id": "polygon/054",
+  "checker": "polygon",
+  "family_id": "054_polygon_concat_nonnull_guard",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_string_concat_function_projection__nonnull_nonidentity_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT CONCAT(info, 'x') FROM T",
+      "SELECT info FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "string_concat_function_projection",
+    "features": [
+      "concat_function",
+      "null",
+      "semantic_template",
+      "string_function"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        "ax"
+      ]
+    ],
+    "q2_result": [
+      [
+        "a"
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "ERROR",
+    "category": "Unresolved"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Reject CONCAT when the remaining encoding would return just its first argument. This guard in the patch does not implement concatenation.",
+  "patch": "patches/054_polygon_concat_nonnull_guard.patch",
+  "attribution": {
+    "status": "ERROR",
+    "category": "error"
+  }
+}

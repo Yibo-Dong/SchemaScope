@@ -1,0 +1,13 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -219,6 +219,10 @@
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = node.args[0].value.replace("\\", "\\\\").replace("'", "\\'")
+             return Int(visitor.env.string_hash(f"'{value}'")), Bool(False)
++    if node.operator == 'strcmp':
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, str) for arg in node.args):
++            lhs, rhs = node.args[0].value, node.args[1].value
++            return Int(0 if lhs == rhs else (-1 if lhs < rhs else 1)), Bool(False)
+     if node.operator == 'bit_length':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             return Int(len(node.args[0].value.encode()) * 8), Bool(False)

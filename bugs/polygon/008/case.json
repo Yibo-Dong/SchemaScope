@@ -1,0 +1,92 @@
+{
+  "example_id": "polygon/008",
+  "checker": "polygon",
+  "family_id": "008_polygon_count_star_unfiltered",
+  "kind": "source_patch",
+  "case": {
+    "id": "atomic_eq_count_pk_not_null_global_s001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(*) FROM T",
+      "SELECT COUNT(id) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "count_pk_not_null",
+    "features": [
+      "aggregation",
+      "constraint"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "COUNT(*) omitted unfiltered rows. Include a contribution from every live row when there is no filter.",
+  "patch": "patches/008_polygon_count_star_unfiltered.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

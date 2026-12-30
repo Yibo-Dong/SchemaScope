@@ -1,0 +1,18 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "CR-V01",
+    "target_class": "empty_aggregate",
+    "failure_class": "parser_internal_error",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "VeriEQL's GROUP BY handling strips a string literal ({'literal': 'x'} -> 'x') and resolves it as a column name, raising UnknownColumnError for a constant grouping key such as GROUP BY 'x'. A constant grouping key (one group on a non-empty table, no group on an empty table) has no counterpart in VeriEQL's group-by encoding, so the family is routed to UNKNOWN instead of being patched."
+  }
+]

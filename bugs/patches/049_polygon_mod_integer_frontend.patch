@@ -1,0 +1,49 @@
+--- a/polygon/smt/ast.py
++++ b/polygon/smt/ast.py
+@@ -313,6 +313,18 @@
+         return f"{self.a} / {self.b}"
+ 
+ 
++class Mod(SMTNode):
++    def __init__(self, a, b):
++        self.a = a
++        self.b = b
++
++    def return_type(self):
++        return 'Int'
++
++    def __str__(self):
++        return f"{self.a} % {self.b}"
++
++
+ class Neg(SMTNode):
+     def __init__(self, x):
+         self.x = x
+--- a/polygon/smt/provers/smtlibv2.py
++++ b/polygon/smt/provers/smtlibv2.py
+@@ -100,6 +100,9 @@
+ 
+     def visit_Div(self, node):
+         return f'(div {node.a.accept(self)} {node.b.accept(self)})'
++
++    def visit_Mod(self, node):
++        return f'(mod {node.a.accept(self)} {node.b.accept(self)})'
+ 
+     def visit_Neg(self, node):
+         return f'(- {node.x.accept(self)})'
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -678,6 +678,13 @@
+                 val, null = node.args[0].accept(self)
+                 return If(val > Int(0), Int(1), If(val < Int(0), Int(-1), Int(0))), null
+ 
++            if node.operator == 'mod':
++                lhs_val, lhs_null = node.args[0].accept(self)
++                rhs_val, rhs_null = node.args[1].accept(self)
++                abs_rhs = If(rhs_val < Int(0), -rhs_val, rhs_val)
++                mysql_mod = If(lhs_val < Int(0), -Mod(-lhs_val, abs_rhs), Mod(lhs_val, abs_rhs))
++                return mysql_mod, Or([lhs_null, rhs_null, rhs_val == Int(0)])
++
+             # skipping operations in the outermost projection
+             # for TPC benchmarks
+             if node.operator == 'extract':

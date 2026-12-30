@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -961,6 +961,8 @@
+                 case 'round':
+                     if not isinstance(operands, list):
+                         operands = [operands]
++                    if len(operands) == 1 and isinstance(operands[0], NumericType):
++                        return FDigits(round(operands[0]))
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FRound(*operands[1:])
+                     return expression

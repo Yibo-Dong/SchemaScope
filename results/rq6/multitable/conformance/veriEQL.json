@@ -1,0 +1,107 @@
+{
+  "tool": "veriEQL",
+  "contracts": [
+    {
+      "C_sha256": "0e4613f06fa0c6873094518355d0994c3d5a416b2cdeecc98429e75ce4378274",
+      "tables": [
+        "Child",
+        "Grandchild",
+        "Parent"
+      ],
+      "pairs": 41,
+      "checked": 1280,
+      "legal": 1088,
+      "accepted": 1088,
+      "mismatch_count": 0,
+      "mismatch_examples": [],
+      "by_size": {
+        "1": {
+          "checked": 256,
+          "legal": 64,
+          "accepted": 64
+        },
+        "2": {
+          "checked": 1024,
+          "legal": 1024,
+          "accepted": 1024
+        }
+      }
+    },
+    {
+      "C_sha256": "7fdec69650121c703eb182ec14fc3dcedf53f4e39abd6904f99ca2142760f701",
+      "tables": [
+        "Account",
+        "Profile"
+      ],
+      "pairs": 39,
+      "checked": 192,
+      "legal": 144,
+      "accepted": 144,
+      "mismatch_count": 0,
+      "mismatch_examples": [],
+      "by_size": {
+        "1": {
+          "checked": 48,
+          "legal": 32,
+          "accepted": 32
+        },
+        "2": {
+          "checked": 144,
+          "legal": 112,
+          "accepted": 112
+        }
+      }
+    },
+    {
+      "C_sha256": "c4fa489a841ee9cbecede8ad54e8e341541f883a06b466e87eb064f7881c3630",
+      "tables": [
+        "Child",
+        "Parent"
+      ],
+      "pairs": 169,
+      "checked": 96,
+      "legal": 80,
+      "accepted": 80,
+      "mismatch_count": 0,
+      "mismatch_examples": [],
+      "by_size": {
+        "1": {
+          "checked": 32,
+          "legal": 16,
+          "accepted": 16
+        },
+        "2": {
+          "checked": 64,
+          "legal": 64,
+          "accepted": 64
+        }
+      }
+    },
+    {
+      "C_sha256": "e262fb9f38adbb4d5afb31b7febc595ed64be338ce020e30dc77710301234fdd",
+      "tables": [
+        "Parent"
+      ],
+      "pairs": 1,
+      "checked": 8,
+      "legal": 8,
+      "accepted": 8,
+      "mismatch_count": 0,
+      "mismatch_examples": [],
+      "by_size": {
+        "1": {
+          "checked": 4,
+          "legal": 4,
+          "accepted": 4
+        },
+        "2": {
+          "checked": 4,
+          "legal": 4,
+          "accepted": 4
+        }
+      }
+    }
+  ],
+  "checked": 1576,
+  "mismatch_count": 0
+}

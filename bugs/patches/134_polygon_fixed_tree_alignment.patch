@@ -1,0 +1,291 @@
+--- a/polygon/formulas/integrity_constraint.py
++++ b/polygon/formulas/integrity_constraint.py
+@@ -103,8 +103,11 @@
+                     Implies(
+                         Not(Deleted(table.table_id, tuple_idx)),
+                         Or([
+-                            env.cell(table.table_id, tuple_idx, column.column_id) == Int(val)
+-                            for val in enum
++                            env.null(table.table_id, tuple_idx, column.column_id),
++                            *[
++                                env.cell(table.table_id, tuple_idx, column.column_id) == Int(val)
++                                for val in enum
++                            ],
+                         ])
+                     )
+                 )
+@@ -191,10 +194,12 @@
+                 f.append(
+                     Implies(
+                         Not(Deleted(table.table_id, tuple_idx)),
+-                        And([
+-                            # Not(env.null(table.table_id, tuple_idx, column.column_id)),
+-                            env.cell(table.table_id, tuple_idx, column.column_id) >= Int(lower_bound),
+-                            env.cell(table.table_id, tuple_idx, column.column_id) <= Int(upper_bound),
++                        Or([
++                            env.null(table.table_id, tuple_idx, column.column_id),
++                            And([
++                                env.cell(table.table_id, tuple_idx, column.column_id) >= Int(lower_bound),
++                                env.cell(table.table_id, tuple_idx, column.column_id) <= Int(upper_bound),
++                            ]),
+                         ])
+                     )
+                 )
+--- a/polygon/formulas/order_by.py
++++ b/polygon/formulas/order_by.py
+@@ -31,7 +31,7 @@
+         input_table_id, input_table_name = input_table.get_info()
+         output_table_id = self.env.next_table_id()
+         # new_table = TableSchema(output_table_id, input_table_name, input_table.bound)
+-        new_table = TableSchema(output_table_id, input_table_name, self.k)
++        new_table = TableSchema(output_table_id, input_table_name, input_table.bound)
+         for column in input_table:
+             output_column = deepcopy(column)
+             new_table.append(output_column)
+@@ -52,12 +52,12 @@
+             for tuple_id in range(input_table.bound)
+         ])
+ 
+-        self.env.formulas.append(input_table_size <= Int(self.k), label=f'size_{input_table_id}')
++        self.env.formulas.append(input_table_size <= Int(input_table.bound), label=f'size_{input_table_id}')
+ 
+         for tuple_idx in range(input_table.bound):
+             choice_constraints.append(And([
+                 Choice(output_table_id, tuple_idx) >= Int(0),
+-                Choice(output_table_id, tuple_idx) <= Int(self.k),  # <= input_table_size?
++                Choice(output_table_id, tuple_idx) <= Int(input_table.bound),
+             ]))
+ 
+             for ordering in range(self.k + 1):
+@@ -100,9 +100,9 @@
+                                             And([other_tuple_cell[NULL], Not(this_tuple_cell[NULL])]),
+                                             And([
+                                                 And([Not(other_tuple_cell[NULL]), Not(this_tuple_cell[NULL])]),
+-                                                other_tuple_cell[VAL] <= this_tuple_cell[VAL]
++                                                other_tuple_cell[VAL] < this_tuple_cell[VAL]
+                                                 if self.sort_orders[expression_idx] == 'asc'
+-                                                else other_tuple_cell[VAL] >= this_tuple_cell[VAL]
++                                                else other_tuple_cell[VAL] > this_tuple_cell[VAL]
+                                             ])
+                                         ])
+                                     ])
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -309,6 +309,17 @@
+                 parts = value.split(delimiter)
+                 result = delimiter.join(parts[count:])
+             return Int(visitor.env.string_hash(result)), Bool(False)
++    if node.operator == 'format':
++        if (
++                len(node.args) >= 2 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int | float) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++        ):
++            decimals = max(node.args[1].value, 0)
++            quant = Decimal('1').scaleb(-decimals)
++            rounded = Decimal(str(node.args[0].value)).quantize(quant, rounding=ROUND_HALF_UP)
++            result = f"{rounded:,.{decimals}f}"
++            return Int(visitor.env.string_hash(result)), Bool(False)
+     if node.operator == 'to_base64':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = base64.b64encode(node.args[0].value.encode()).decode()
+@@ -334,29 +345,6 @@
+             start = pos - 1
+             result = value[:start] + replacement + value[start + length:]
+             return Int(visitor.env.string_hash(result)), Bool(False)
+-    if node.operator == 'conv':
+-        if (
+-                len(node.args) == 3 and
+-                all(isinstance(arg, Literal) for arg in node.args) and
+-                isinstance(node.args[1].value, int) and isinstance(node.args[2].value, int)
+-        ):
+-            value, from_base, to_base = node.args[0].value, node.args[1].value, node.args[2].value
+-            if not 2 <= from_base <= 36 or not 2 <= to_base <= 36:
+-                return Int(0), Bool(True)
+-            try:
+-                number = int(str(value), from_base)
+-            except ValueError:
+-                return Int(0), Bool(True)
+-            alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+-            if number == 0:
+-                converted = '0'
+-            else:
+-                digits = []
+-                while number:
+-                    number, digit = divmod(number, to_base)
+-                    digits.append(alphabet[digit])
+-                converted = ''.join(reversed(digits))
+-            return Int(visitor.env.string_hash(converted)), Bool(False)
+     if node.operator == 'make_set':
+         if len(node.args) >= 2 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
+             bits = node.args[0].value
+@@ -387,17 +375,84 @@
+                 count = node.args[4].value
+             result = separator.join(on if bits & (1 << idx) else off for idx in range(count))
+             return Int(visitor.env.string_hash(result)), Bool(False)
+-    if node.operator == 'format':
++    if node.operator == 'conv':
+         if (
+-                len(node.args) >= 2 and
+-                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int | float) and
+-                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int)
++                len(node.args) == 3 and
++                all(isinstance(arg, Literal) for arg in node.args) and
++                isinstance(node.args[1].value, int) and isinstance(node.args[2].value, int)
+         ):
+-            decimals = max(node.args[1].value, 0)
+-            quant = Decimal('1').scaleb(-decimals)
+-            rounded = Decimal(str(node.args[0].value)).quantize(quant, rounding=ROUND_HALF_UP)
+-            result = f"{rounded:,.{decimals}f}"
+-            return Int(visitor.env.string_hash(result)), Bool(False)
++            value, from_base, to_base = node.args[0].value, node.args[1].value, node.args[2].value
++            if not 2 <= from_base <= 36 or not 2 <= to_base <= 36:
++                return Int(0), Bool(True)
++            try:
++                number = int(str(value), from_base)
++            except ValueError:
++                return Int(0), Bool(True)
++            alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
++            if number == 0:
++                converted = '0'
++            else:
++                digits = []
++                while number:
++                    number, digit = divmod(number, to_base)
++                    digits.append(alphabet[digit])
++                converted = ''.join(reversed(digits))
++            return Int(visitor.env.string_hash(converted)), Bool(False)
++    return None
++
++
++def _literal_numeric_function(node):
++    if node.operator in ['pow', 'power']:
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int | float) for arg in node.args):
++            result = node.args[0].value ** node.args[1].value
++            if isinstance(result, float) and not result.is_integer():
++                return None
++            return Int(int(result)), Bool(False)
++    if node.operator in ['period_add', 'period_diff']:
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int) for arg in node.args):
++            def period_to_months(period):
++                year, month = divmod(period, 100)
++                return year * 12 + month - 1
++
++            def months_to_period(months):
++                year, month = divmod(months, 12)
++                return year * 100 + month + 1
++
++            lhs, rhs = node.args[0].value, node.args[1].value
++            if node.operator == 'period_add':
++                return Int(months_to_period(period_to_months(lhs) + rhs)), Bool(False)
++            return Int(period_to_months(lhs) - period_to_months(rhs)), Bool(False)
++    if len(node.args) != 1 or not isinstance(node.args[0], Literal):
++        return None
++    value = node.args[0].value
++    if value is None:
++        return Int(0), Bool(True)
++    if not isinstance(value, int | float):
++        return None
++    if node.operator in ['degrees', 'radians'] and value == 0:
++        return Int(0), Bool(False)
++    if node.operator == 'exp' and value == 0:
++        return Int(1), Bool(False)
++    if node.operator in ['log', 'ln'] and value == 1:
++        return Int(0), Bool(False)
++    if node.operator == 'log2' and value > 0:
++        result = math.log2(value)
++        if result.is_integer():
++            return Int(int(result)), Bool(False)
++    if node.operator == 'log10' and value > 0:
++        result = math.log10(value)
++        if result.is_integer():
++            return Int(int(result)), Bool(False)
++    if node.operator in ['sin', 'tan', 'asin', 'atan'] and value == 0:
++        return Int(0), Bool(False)
++    if node.operator == 'cos' and value == 0:
++        return Int(1), Bool(False)
++    if node.operator == 'acos' and value == 1:
++        return Int(0), Bool(False)
++    if node.operator == 'sqrt' and value >= 0:
++        root = int(value ** 0.5)
++        if root * root == value:
++            return Int(root), Bool(False)
+     return None
+ 
+ 
+@@ -443,51 +498,6 @@
+         if isinstance(parsed, str):
+             return Int(visitor.env.string_hash(parsed)), Bool(False)
+         return Int(visitor.env.string_hash(str(parsed))), Bool(False)
+-    return None
+-
+-
+-def _literal_numeric_function(node):
+-    if node.operator in ['pow', 'power']:
+-        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int | float) for arg in node.args):
+-            result = node.args[0].value ** node.args[1].value
+-            if isinstance(result, float) and not result.is_integer():
+-                return None
+-            return Int(int(result)), Bool(False)
+-    if node.operator in ['period_add', 'period_diff']:
+-        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, int) for arg in node.args):
+-            def period_to_months(period):
+-                year, month = divmod(period, 100)
+-                return year * 12 + month - 1
+-
+-            def months_to_period(months):
+-                year, month = divmod(months, 12)
+-                return year * 100 + month + 1
+-
+-            lhs, rhs = node.args[0].value, node.args[1].value
+-            if node.operator == 'period_add':
+-                return Int(months_to_period(period_to_months(lhs) + rhs)), Bool(False)
+-            return Int(period_to_months(lhs) - period_to_months(rhs)), Bool(False)
+-    if len(node.args) != 1 or not isinstance(node.args[0], Literal):
+-        return None
+-    value = node.args[0].value
+-    if value is None:
+-        return Int(0), Bool(True)
+-    if not isinstance(value, int | float):
+-        return None
+-    if node.operator in ['degrees', 'radians'] and value == 0:
+-        return Int(0), Bool(False)
+-    if node.operator == 'exp' and value == 0:
+-        return Int(1), Bool(False)
+-    if node.operator in ['log', 'ln'] and value == 1:
+-        return Int(0), Bool(False)
+-    if node.operator == 'log2' and value > 0:
+-        result = math.log2(value)
+-        if result.is_integer():
+-            return Int(int(result)), Bool(False)
+-    if node.operator == 'log10' and value > 0:
+-        result = math.log10(value)
+-        if result.is_integer():
+-            return Int(int(result)), Bool(False)
+     return None
+ 
+ 
+@@ -1251,11 +1261,6 @@
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+                 raise NotImplementedError(repr(node))
+-            if node.operator == 'time_to_sec':
+-                if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, time.struct_time):
+-                    value = node.args[0].value
+-                    return Int(value.tm_hour * 3600 + value.tm_min * 60 + value.tm_sec), Bool(False)
+-                raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'cot',
+                 'log', 'ln', 'sqrt', 'exp', 'degrees', 'radians'
+@@ -1313,6 +1318,11 @@
+                     first = datetime.date(1000, 1, 1)
+                     return Int((value - first).days), Bool(False)
+                 raise NotImplementedError(repr(node))
++            if node.operator == 'time_to_sec':
++                if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, time.struct_time):
++                    value = node.args[0].value
++                    return Int(value.tm_hour * 3600 + value.tm_min * 60 + value.tm_sec), Bool(False)
++                raise NotImplementedError(repr(node))
+             if node.operator in [
+                 'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',
+                 'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex', 'space'

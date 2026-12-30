@@ -1,0 +1,26 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -290,6 +290,23 @@
+     if node.operator == 'soundex':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             return Int(visitor.env.string_hash(_mysql_soundex(node.args[0].value))), Bool(False)
++    if node.operator == 'substring_index':
++        if (
++                len(node.args) == 3 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, str) and
++                isinstance(node.args[2], Literal) and isinstance(node.args[2].value, int)
++        ):
++            value, delimiter, count = [arg.value for arg in node.args]
++            if delimiter == '' or count == 0:
++                result = ''
++            elif count > 0:
++                parts = value.split(delimiter)
++                result = delimiter.join(parts[:count])
++            else:
++                parts = value.split(delimiter)
++                result = delimiter.join(parts[count:])
++            return Int(visitor.env.string_hash(result)), Bool(False)
+     if node.operator == 'to_base64':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
+             value = base64.b64encode(node.args[0].value.encode()).decode()

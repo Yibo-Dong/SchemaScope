@@ -1,0 +1,95 @@
+{
+  "example_id": "verieql/064",
+  "checker": "veriEQL",
+  "family_id": "064_verieql_ifnull_null_identity_fold",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_nullsafe_is_not_null_boundary__sql_01_010__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE NOT (IFNULL(val, NULL) <=> NULL)",
+      "SELECT id FROM T WHERE IFNULL(val, NULL) IS NOT NULL"
+    ],
+    "dialect": "mysql",
+    "target_class": "nullsafe_is_not_null_boundary",
+    "features": [
+      "mysql_null_safe",
+      "null",
+      "predicate_logic",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "exception_type": "IndexError"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The encoder crashed on IFNULL(x, NULL) inside a null-safe comparison. Simplifying the identity avoids this path.",
+  "patch": "patches/064_verieql_ifnull_null_identity_fold.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

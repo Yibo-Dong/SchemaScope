@@ -1,0 +1,25 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -3,6 +3,7 @@
+ import functools
+ import hashlib
+ import json
++import math
+ import time
+ import zlib
+ from decimal import Decimal, ROUND_HALF_UP
+@@ -465,6 +466,14 @@
+         return Int(1), Bool(False)
+     if node.operator in ['log', 'ln'] and value == 1:
+         return Int(0), Bool(False)
++    if node.operator == 'log2' and value > 0:
++        result = math.log2(value)
++        if result.is_integer():
++            return Int(int(result)), Bool(False)
++    if node.operator == 'log10' and value > 0:
++        result = math.log10(value)
++        if result.is_integer():
++            return Int(int(result)), Bool(False)
+     return None
+ 
+ 

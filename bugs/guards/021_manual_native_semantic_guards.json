@@ -1,0 +1,112 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F055",
+    "target_class": "case_aggregate_else_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL returns spurious NEQ for COUNT(CASE WHEN NULL THEN 1 END) versus COUNT(NULL). MySQL-native validation confirms CASE UNKNOWN produces NULL, so both aggregates count zero non-NULL values."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F056",
+    "target_class": "mysql_conditionals",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "Polygon returns spurious NEQ for COUNT(IFNULL(NULL, 0)) versus COUNT(*). MySQL-native validation confirms IFNULL(NULL, 0) is non-NULL for every row, so both counts agree."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F057",
+    "target_class": "group_by_constant_empty_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL returns spurious EQ for grouped aggregate over GROUP BY NULL versus global aggregate. MySQL-native validation shows they differ on empty input: grouped aggregate emits no row while global aggregate emits one aggregate row."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F058",
+    "target_class": "not_in_list_null_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "Polygon returns spurious NEQ for val NOT IN (NULL) versus an empty predicate. MySQL three-valued logic makes NOT IN with a NULL-only list UNKNOWN for every row, so no rows pass."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F059",
+    "target_class": "scalar_string_normalization",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "Polygon returns spurious NEQ for COUNT(CONCAT(info, NULL)) versus COUNT(NULL). MySQL CONCAT returns NULL when any argument is NULL, so both aggregates count zero non-NULL values."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F060",
+    "target_class": "mysql_null_safe",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL returns spurious NEQ for val <=> 1 versus val = 1. For a non-NULL constant, MySQL null-safe equality is equivalent to ordinary equality."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F061",
+    "target_class": "empty_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL returns spurious EQ for SUM(1) versus COUNT(*). MySQL-native validation shows they differ on empty input: SUM returns NULL while COUNT returns 0."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "F062",
+    "target_class": "empty_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "VeriEQL returns spurious EQ for COUNT(*) * 0 versus SUM(0). MySQL-native validation shows they differ on empty input: COUNT(*) * 0 is 0 while SUM(0) is NULL."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F063",
+    "target_class": "window_order_direction",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "Polygon returns spurious EQ for window-position queries whose ORDER BY direction changes row positions. MySQL-native validation confirms ASC/DESC window position variants are non-equivalent."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "F064",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "manual_mysql_native_semantic"
+    ],
+    "statuses": [],
+    "reason": "Polygon returns spurious NEQ for SUM(val) OVER an explicit default ROWS frame versus the default window frame. MySQL-native validation confirms the explicit/default frame pair is equivalent on the bounded domain."
+  }
+]

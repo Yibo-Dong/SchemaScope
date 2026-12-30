@@ -1,0 +1,10 @@
+--- a/polygon/formulas/project.py
++++ b/polygon/formulas/project.py
+@@ -160,6 +160,7 @@
+             new_table.lineage = f"Grouped and projected from T{input_table_id}"
+         else:
+             new_table.lineage = f"Projected from T{input_table_id}"
++        new_table.scope = self.env.curr_query_id
+         self.env.db.add_table(new_table)
+ 
+         # self.target_list = prev_target_list

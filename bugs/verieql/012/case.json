@@ -1,0 +1,108 @@
+{
+  "example_id": "verieql/012",
+  "checker": "veriEQL",
+  "family_id": "012_verieql_base_table_optional_cardinality",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_sum_constant_count_empty_boundary_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT SUM(1) FROM T",
+      "SELECT COUNT(*) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "empty_aggregate",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1,
+    "witness": {
+      "tables": {
+        "T": []
+      }
+    },
+    "q1_result": [
+      [
+        null
+      ]
+    ],
+    "q2_result": [
+      [
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "Implementation logic bug",
+  "rationale": "Remove the assertion that forces every symbolic tuple to be present. It defeats the intended upper bound on cardinality.",
+  "patch": "patches/012_verieql_base_table_optional_cardinality.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

@@ -1,0 +1,109 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1262,6 +1262,22 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FLength()
+                     return expression
++                case 'trim':
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FTrim()
++                    return expression
++                case 'substring' | 'substr':
++                    expression = self.parse_expression(operands[0], ctx, **kwargs)
++                    expression.uninterpreted_func = FSubstring(*operands[1:])
++                    return expression
++                case 'replace':
++                    expression = self.parse_expression(operands[0], ctx, **kwargs)
++                    expression.uninterpreted_func = FReplace(*operands[1:])
++                    return expression
++                case 'left':
++                    expression = self.parse_expression(operands[0], ctx, **kwargs)
++                    expression.uninterpreted_func = FLeft(*operands[1:])
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -38,6 +38,10 @@
+     FCast,
+     FInteger,
+     FLength,
++    FTrim,
++    FSubstring,
++    FReplace,
++    FLeft,
+     FDouble,
+     FFloat,
+     FBoolean,
+@@ -60,6 +64,10 @@
+     'FCast',
+     'FInteger',
+     'FLength',
++    'FTrim',
++    'FSubstring',
++    'FReplace',
++    'FLeft',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -12,6 +12,7 @@
+ from .lower import FLower
+ from .numeric import FNumeric
+ from .round import FRound
++from .string_funcs import FTrim, FSubstring, FReplace, FLeft
+ from .time import FTime
+ from .timestamp import FTimestamp
+ from .upper import FUpper
+@@ -20,7 +21,8 @@
+ UninterFunctionType = FUninterpretedFunction | \
+                       FRound | FTime | FDate | FTimestamp | FCast | \
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+-                      FUpper | FLower | FLength | FNumeric | FFloat
++                      FUpper | FLower | FLength | FTrim | FSubstring | \
++                      FReplace | FLeft | FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -30,6 +32,10 @@
+     'FCast',
+     'FInteger',
+     'FLength',
++    'FTrim',
++    'FSubstring',
++    'FReplace',
++    'FLeft',
+     'FDouble',
+     'FFloat',
+     'FBoolean',
+--- /dev/null
++++ b/formulas/expressions/uniter_functions/string_funcs.py
+@@ -0,0 +1,26 @@
++from formulas import register_formula
++from formulas.expressions.uniter_functions.base_function import FUninterpretedFunction
++
++
++@register_formula('trim')
++class FTrim(FUninterpretedFunction):
++    def __init__(self):
++        super(FTrim, self).__init__(operands=['TRIM'])
++
++
++@register_formula('substring')
++class FSubstring(FUninterpretedFunction):
++    def __init__(self, *params):
++        super(FSubstring, self).__init__(operands=['SUBSTRING', *params])
++
++
++@register_formula('replace')
++class FReplace(FUninterpretedFunction):
++    def __init__(self, *params):
++        super(FReplace, self).__init__(operands=['REPLACE', *params])
++
++
++@register_formula('left')
++class FLeft(FUninterpretedFunction):
++    def __init__(self, *params):
++        super(FLeft, self).__init__(operands=['LEFT', *params])

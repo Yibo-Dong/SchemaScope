@@ -1,0 +1,95 @@
+{
+  "example_id": "qed/QG-0010",
+  "checker": "qed",
+  "family_id": "QG-0010-left_join_pk_identity",
+  "kind": "guard",
+  "case": {
+    "id": "artifact_eq_left_join_pk_s001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT T.id FROM T LEFT JOIN T AS T2 ON T.id = T2.id WHERE (T.id >= 0) AND (T.id >= 0)",
+      "SELECT id FROM T WHERE (id >= 0) AND (id >= 0)"
+    ],
+    "dialect": "mysql",
+    "target_class": "left_join_pk_identity",
+    "features": [
+      "constraint",
+      "left_join",
+      "self_join"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "ERROR",
+    "category": "Crash",
+    "layer": "parser"
+  },
+  "patched": {
+    "status": "ERROR",
+    "category": "Crash",
+    "layer": "parser"
+  },
+  "family_label": "Frontend/parser gap",
+  "rationale": "The parser crashes while processing a LEFT JOIN on a primary key. The guard rejects this join pattern.",
+  "guard": "guards/023_qed_residual_scope_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

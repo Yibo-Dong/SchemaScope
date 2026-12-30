@@ -1,0 +1,95 @@
+{
+  "example_id": "verieql/042",
+  "checker": "veriEQL",
+  "family_id": "042_verieql_having_scalar_truthiness_frontend",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_having_truthiness_predicate__count_star_004__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT val, COUNT(*) FROM T GROUP BY val HAVING COUNT(id)",
+      "SELECT val, COUNT(*) FROM T GROUP BY val"
+    ],
+    "dialect": "mysql",
+    "target_class": "having_truthiness_predicate",
+    "features": [
+      "aggregation",
+      "grouping",
+      "having",
+      "semantic_template",
+      "truthiness"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Interpret scalar HAVING predicates according to their SQL truth value.",
+  "patch": "patches/042_verieql_having_scalar_truthiness_frontend.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

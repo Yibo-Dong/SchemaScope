@@ -1,0 +1,94 @@
+{
+  "example_id": "verieql/005",
+  "checker": "veriEQL",
+  "family_id": "005_verieql_nullsafe_operator_mapping",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_mysql_nullsafe_nonnull_equality_boundary_003__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE id <=> 0",
+      "SELECT id FROM T WHERE id = 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "mysql_null_safe",
+    "features": [
+      "mysql_null_safe",
+      "null",
+      "predicate_logic",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "Implementation logic bug",
+  "rationale": "Correct the reversed operator dispatch for null-safe equality and its negation.",
+  "patch": "patches/005_verieql_nullsafe_operator_mapping.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

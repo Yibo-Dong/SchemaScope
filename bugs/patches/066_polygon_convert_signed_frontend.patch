@@ -1,0 +1,14 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -689,6 +689,11 @@
+                 #     return node.args[0].accept(self)
+                 # else:
+                 #     raise NotImplementedError(repr(node))
++            if node.operator == 'convert':
++                if len(node.args) == 2 and isinstance(node.args[1], Attribute) and \
++                        node.args[1].name.lower() in ['signed', 'unsigned', 'integer', 'int']:
++                    return node.args[0].accept(self)
++                raise NotImplementedError(repr(node))
+ 
+             if node.operator == 'any_value':
+                 return node.args[0].accept(self)

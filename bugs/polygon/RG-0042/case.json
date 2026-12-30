@@ -1,0 +1,94 @@
+{
+  "example_id": "polygon/RG-0042",
+  "checker": "polygon",
+  "family_id": "RG-0042-polygon-window_partition_frame",
+  "kind": "guard",
+  "case": {
+    "id": "artifact_eq_window_row_number_pk_s001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY id ORDER BY id) AS rn FROM T WHERE (id >= 0) AND (id >= 0)) AS X WHERE rn = 1",
+      "SELECT id FROM T WHERE (id >= 0) AND (id >= 0)"
+    ],
+    "dialect": "mysql",
+    "target_class": "window_partition_frame",
+    "features": [
+      "constraint",
+      "window",
+      "window_over",
+      "window_partition"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "A primary key makes each partition a singleton. The guard covers missing singleton-partition semantics.",
+  "guard": "guards/022_expanded_non_qed_residual_boundary_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

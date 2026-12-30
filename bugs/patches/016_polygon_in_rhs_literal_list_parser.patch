@@ -1,0 +1,20 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -539,7 +539,7 @@
+         args = []
+         if isinstance(exp[operator], list):
+             # a list of arguments
+-            for operand in exp[operator]:
++            for operand_idx, operand in enumerate(exp[operator]):
+                 # arg is a literal
+                 if isinstance(operand, int | float | bool):
+                     args.append(Literal(operand))
+@@ -560,6 +560,8 @@
+                                 arg.append(self.parse_query(op))
+                             else:
+                                 arg.append(self.parse_expression(op))
++                        elif operator in ['in', 'nin'] and operand_idx == 1:
++                            arg.append(Literal(op))
+                         else:
+                             arg.append(Attribute(op))
+                     args.append(arg)

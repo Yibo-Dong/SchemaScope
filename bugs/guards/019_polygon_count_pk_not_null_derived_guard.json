@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F048",
+    "target_class": "count_pk_not_null",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "constraint",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "Same COUNT(*) vs COUNT(primary_key) constraint/nullability root as Guard 009, but context-derived rows are kept as a separate family/action."
+  }
+]

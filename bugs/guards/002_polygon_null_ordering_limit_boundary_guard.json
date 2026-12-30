@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F007",
+    "target_class": "null_ordering_limit_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "Original Polygon paper does not define LIMIT; QueryEncoder also does not safely encode ORDER BY/LIMIT NULL-ordering semantics in this path. Guarded as out-of-paper-scope."
+  }
+]

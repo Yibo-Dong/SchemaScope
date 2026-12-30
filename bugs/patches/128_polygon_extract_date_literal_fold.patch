@@ -1,0 +1,22 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -1210,6 +1210,19 @@
+             # skipping operations in the outermost projection
+             # for TPC benchmarks
+             if node.operator == 'extract':
++                if len(node.args) == 2 and isinstance(node.args[1], Literal) and isinstance(node.args[1].value, datetime.date):
++                    unit = None
++                    if isinstance(node.args[0], Literal):
++                        unit = str(node.args[0].value).lower()
++                    elif isinstance(node.args[0], Attribute):
++                        unit = node.args[0].name.lower()
++                    value = node.args[1].value
++                    if unit == 'year':
++                        return Int(value.year), Bool(False)
++                    if unit == 'month':
++                        return Int(value.month), Bool(False)
++                    if unit in {'day', 'dayofmonth'}:
++                        return Int(value.day), Bool(False)
+                 return node.args[1].accept(self)
+             if node.operator == 'json_extract':
+                 if len(node.args) == 2 and all(isinstance(arg, Literal) for arg in node.args):

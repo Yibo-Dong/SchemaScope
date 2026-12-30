@@ -1,0 +1,16 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -149,6 +149,13 @@
+                         # boolean operation: opd1 op opd2
+                         assert len(operands) == 2, NotImplementedError(formulas.operator, operands)
+                         opd1, opd2 = operands
++                        for opd in operands:
++                            if isinstance(opd, FExpressionTuple) and isinstance(opd.VALUE, BoolRef | bool):
++                                opd.VALUE = If(opd.VALUE, Z3_1, Z3_0)
++                        if isinstance(opd1, BoolRef | bool):
++                            opd1 = If(opd1, Z3_1, Z3_0)
++                        if isinstance(opd2, BoolRef | bool):
++                            opd2 = If(opd2, Z3_1, Z3_0)
+                         if isinstance(opd1, FExpressionTuple) and isinstance(opd2, FExpressionTuple):
+                             NULL = Or(opd1.NULL, opd2.NULL)
+                             VALUE = formulas.operator(opd1.VALUE, opd2.VALUE)

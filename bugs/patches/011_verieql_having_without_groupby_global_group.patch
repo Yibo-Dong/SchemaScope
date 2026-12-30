@@ -1,0 +1,56 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -2005,15 +2005,17 @@
+                         ctx=ctx,
+                         groupby_fuzzy=kwargs.get('groupby_fuzzy', False),
+                     )
+-                # --------- HAVING without GROUP-BY but treat it as where ---------#
+                 if 'having' in query:
+                     # having_clause = query.pop('having') if query.get('having', False) else None
+                     having_clause = query['having']
+-                    # direct compute AGGREGATION in HAVING
+                     if ctx.groupby_clause is None:
+-                        outer_attrs = [select_clause]
+-                    else:
+-                        outer_attrs = [ctx.groupby_clause.attributes, ctx.groupby_clause.out_attributes, select_clause]
++                        self.parse_groupby_clause(
++                            [],
++                            select_clause=ctx.select_clause,
++                            ctx=ctx,
++                            groupby_fuzzy=kwargs.get('groupby_fuzzy', False),
++                        )
++                    outer_attrs = [ctx.groupby_clause.attributes, ctx.groupby_clause.out_attributes, select_clause]
+                     having_clause = self._replace_clause(having_clause, ctx, having=True, outer_attrs=outer_attrs)
+                     # `HAVING SALARY = MAX(SALARY)`
+                     if having_clause.require_tuples and isinstance(having_clause, FExpression) and any(
+@@ -2022,10 +2024,7 @@
+                     ):
+                         raise CorrelatedQueryError(query['having'])
+                     LOGGER.debug(having_clause)
+-                    if ctx.groupby_clause is None:
+-                        self.parse_where_clause(having_clause, ctx)
+-                    else:
+-                        ctx.prev_database.update_having_clause(having_clause)
++                    ctx.prev_database.update_having_clause(having_clause)
+                 # --------- ORDER BY ---------#
+                 limit_clause = None if query.get('limit', None) is None else query['limit']
+                 offset_clause = None if query.get('offset', None) is None else query['offset']
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -1128,11 +1128,11 @@
+             for group_idx in range(j):
+                 group_values = values[group_idx]
+                 z3_group_index = IntVal(str(group_idx))
+-                value_equality = simplify(
+-                    [encode_same(curr_v.NULL, group_v.NULL, curr_v.VALUE, group_v.VALUE) \
+-                     for curr_v, group_v in zip(curr_values, group_values)],
+-                    operator=And,
+-                )
++                value_equality_terms = [
++                    encode_same(curr_v.NULL, group_v.NULL, curr_v.VALUE, group_v.VALUE)
++                    for curr_v, group_v in zip(curr_values, group_values)
++                ]
++                value_equality = simplify(value_equality_terms, operator=And) if value_equality_terms else Z3_TRUE
+                 constraint.append(
+                     formulas.group_function(curr_tuple.SORT, z3_group_index) == And(
+                         Not(self._DEL(curr_tuple.SORT)),

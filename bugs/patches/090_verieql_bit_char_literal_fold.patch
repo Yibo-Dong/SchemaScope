@@ -1,0 +1,46 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -183,6 +183,15 @@
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     value = literal_values[0].replace("\\", "\\\\").replace("'", "\\'")
+                     return f"'{value}'"
++            case 'bit_length':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return len(literal_values[0].encode()) * 8
++            case 'octet_length':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return len(literal_values[0].encode())
++            case 'char':
++                if len(literal_values) == 1 and isinstance(literal_values[0], int):
++                    return chr(literal_values[0])
+     except (TypeError, ValueError):
+         return None
+     return None
+@@ -1425,7 +1434,16 @@
+                     return FFloat()
+                 case 'double' | 'double_precision':
+                     return FDouble()
+-                case 'char' | 'varchar':
++                case 'char':
++                    folded = _fold_literal_string_scalar(operator, operands)
++                    if folded is not None:
++                        if isinstance(folded, FNull):
++                            return folded
++                        if isinstance(folded, int):
++                            return FDigits(folded)
++                        return self.parse_expression({'literal': folded}, ctx, **kwargs)
++                    return FVarchar(operator)
++                case 'varchar':
+                     return FVarchar(operator)
+                 # case 'time':
+                 #     expr = self.parse_expression(operands, ctx, **kwargs)
+@@ -1538,7 +1556,8 @@
+                 case 'right' | 'reverse' | 'repeat' | 'lpad' | 'rpad' | \
+                      'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+-                     'elt' | 'field' | 'find_in_set' | 'instr' | 'locate':
++                     'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
++                     'bit_length' | 'octet_length':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

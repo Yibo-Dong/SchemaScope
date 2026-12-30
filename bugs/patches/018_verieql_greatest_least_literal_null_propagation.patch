@@ -1,0 +1,15 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -914,6 +914,12 @@
+                     if any(opd == {'null': None} for opd in operands):
+                         return FNull()
+                     raise NotSupportedError('CONCAT without a literal NULL argument')
++                case 'greatest' | 'least':
++                    if not isinstance(operands, list):
++                        operands = [operands]
++                    if any(opd == {'null': None} for opd in operands):
++                        return FNull()
++                    raise NotSupportedError(f'{operator.upper()} without a literal NULL argument')
+                 case 'round':
+                     if not isinstance(operands, list):
+                         operands = [operands]

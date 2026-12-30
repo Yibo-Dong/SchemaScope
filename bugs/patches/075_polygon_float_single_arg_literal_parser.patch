@@ -1,0 +1,11 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -582,7 +582,7 @@
+                 args.append(self.parse_query(exp[operator]))
+             else:
+                 args.append(self.parse_expression(exp[operator]))
+-        elif isinstance(exp[operator], int | bool):
++        elif isinstance(exp[operator], int | float | bool):
+             # arg is a literal
+             args.append(Literal(exp[operator]))
+         elif isinstance(exp[operator], str):

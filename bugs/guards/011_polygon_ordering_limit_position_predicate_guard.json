@@ -1,0 +1,14 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F022",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic"
+    ],
+    "statuses": [],
+    "reason": "Original Polygon paper supports ascending OrderBy but does not define LIMIT/OFFSET. These LIMIT/OFFSET positional predicate variants are guarded as out-of-paper-scope rather than source-fixed."
+  }
+]

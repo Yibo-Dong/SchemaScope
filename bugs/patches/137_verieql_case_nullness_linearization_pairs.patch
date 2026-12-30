@@ -1,0 +1,28 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -468,10 +468,10 @@
+         for idx, opds in enumerate(operands):
+             if isinstance(opds[-1], FNull):
+                 # [cond => NULL] is NULL <=> cond
+-                operands[idx] = opds[0]
++                operands[idx] = FExpression(FOperator('and'), [opds[0], Z3_TRUE])
+             elif isinstance(opds[-1], ExcutableType):
+                 # [cond => 1] is NULL <=> False
+-                operands[idx] = Z3_FALSE
++                operands[idx] = FExpression(FOperator('and'), [opds[0], Z3_FALSE])
+             else:
+                 # [cond => f] is NULL <=> cond /\ f is NULL
+                 operands[idx] = FExpression(FOperator('and'), [opds[0], FIsNullPredicate(opds[-1])])
+@@ -481,10 +481,10 @@
+         for idx, opds in enumerate(operands):
+             if isinstance(opds[-1], FNull):
+                 # [cond => NULL] is NOT NULL <=> False
+-                operands[idx] = FDigits(0)  # False
++                operands[idx] = FExpression(FOperator('and'), [opds[0], Z3_FALSE])
+             elif isinstance(opds[-1], ExcutableType):
+                 # [cond => 1] is NOT NULL <=> True
+-                operands[idx] = Z3_TRUE
++                operands[idx] = FExpression(FOperator('and'), [opds[0], Z3_TRUE])
+             else:
+                 # [cond => f] is NOT NULL <=> cond /\ f is NOT NULL
+                 operands[idx] = FExpression(FOperator('and'), [opds[0], FIsNotNullPredicate(opds[-1])])

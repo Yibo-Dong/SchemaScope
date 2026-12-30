@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F006",
+    "target_class": "null_ordering_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "null",
+      "ordering_limit",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "polygon claims ordering_limit support, but QueryEncoder does not safely encode ORDER BY semantics in this path; enabling existing FOrderBy caused ERROR for all targeted cases."
+  }
+]

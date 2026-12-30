@@ -1,0 +1,32 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1314,6 +1314,10 @@
+                     expression.uninterpreted_func = FLower() if operator == 'lower' else FUpper()
+                     return expression
+                 case 'length' | 'char_length' | 'character_length':
++                    if is_literal(operands) and isinstance(operands['literal'], str):
++                        if operator == 'length':
++                            return FDigits(len(operands['literal'].encode()))
++                        return FDigits(len(operands['literal']))
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FLength()
+                     return expression
+@@ -1322,6 +1326,18 @@
+                     expression.uninterpreted_func = FTrim()
+                     return expression
+                 case 'substring' | 'substr':
++                    if (
++                            isinstance(operands, list) and len(operands) in {2, 3} and
++                            is_literal(operands[0]) and isinstance(operands[0]['literal'], str) and
++                            all(isinstance(opd, NumericType) for opd in operands[1:])
++                    ):
++                        value = operands[0]['literal']
++                        start = max(int(operands[1]) - 1, 0)
++                        if len(operands) == 3:
++                            value = value[start:start + int(operands[2])]
++                        else:
++                            value = value[start:]
++                        return self.parse_expression({'literal': value}, ctx, **kwargs)
+                     expression = self.parse_expression(operands[0], ctx, **kwargs)
+                     expression.uninterpreted_func = FSubstring(*operands[1:])
+                     return expression

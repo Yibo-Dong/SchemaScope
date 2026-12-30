@@ -1,0 +1,38 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1,4 +1,5 @@
+ # -*- coding:utf-8 -*-
++import datetime
+ import itertools
+ import json
+ import math
+@@ -1643,11 +1644,13 @@
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression
+-                case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second':
++                case 'year' | 'month' | 'day' | 'dayofmonth' | 'hour' | 'minute' | 'second' | \
++                     'quarter' | 'dayofyear' | 'weekday' | 'dayofweek':
+                     if isinstance(operands, dict) and set(operands) == {'date'} and isinstance(operands['date'], dict):
+                         date_operand = operands['date']
+                         if set(date_operand) == {'date'}:
+                             year, month, day = [int(part) for part in date_operand['date'].split('-')]
++                            value = datetime.date(year, month, day)
+                             match operator:
+                                 case 'year':
+                                     return FDigits(year)
+@@ -1655,6 +1658,14 @@
+                                     return FDigits(month)
+                                 case 'day' | 'dayofmonth':
+                                     return FDigits(day)
++                                case 'quarter':
++                                    return FDigits((month - 1) // 3 + 1)
++                                case 'dayofyear':
++                                    return FDigits(value.timetuple().tm_yday)
++                                case 'weekday':
++                                    return FDigits(value.weekday())
++                                case 'dayofweek':
++                                    return FDigits((value.weekday() + 1) % 7 + 1)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression

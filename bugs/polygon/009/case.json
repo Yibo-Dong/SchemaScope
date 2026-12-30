@@ -1,0 +1,94 @@
+{
+  "example_id": "polygon/009",
+  "checker": "polygon",
+  "family_id": "009_polygon_group_ifnull_nullness",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_mysql_group_ifnull_nonnull_aggregate_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id, IFNULL(COUNT(*), SUM(aux)) FROM T GROUP BY id",
+      "SELECT id, COUNT(*) FROM T GROUP BY id"
+    ],
+    "dialect": "mysql",
+    "target_class": "mysql_conditionals",
+    "features": [
+      "mysql_conditional",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "Implementation logic bug",
+  "rationale": "Replace the erroneous IFNULL result flag with the conjunction of the two input null flags.",
+  "patch": "patches/009_polygon_group_ifnull_nullness.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

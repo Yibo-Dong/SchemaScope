@@ -1,0 +1,19 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -312,6 +312,16 @@
+                     digits.append(alphabet[digit])
+                 converted = ''.join(reversed(digits))
+             return Int(visitor.env.string_hash(converted)), Bool(False)
++    if node.operator == 'make_set':
++        if len(node.args) >= 2 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            bits = node.args[0].value
++            selected = []
++            for idx, arg in enumerate(node.args[1:]):
++                if not isinstance(arg, Literal) or not isinstance(arg.value, str):
++                    return None
++                if bits & (1 << idx):
++                    selected.append(arg.value)
++            return Int(visitor.env.string_hash(','.join(selected))), Bool(False)
+     return None
+ 
+ 

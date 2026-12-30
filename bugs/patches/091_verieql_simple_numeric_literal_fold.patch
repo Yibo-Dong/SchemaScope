@@ -1,0 +1,23 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1587,6 +1587,8 @@
+                         expression = self.parse_expression(operands[0], ctx, **kwargs)
+                         expression.uninterpreted_func = FLog(*operands[1:])
+                     else:
++                        if isinstance(operands, NumericType) and operands == 1:
++                            return FDigits(0)
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FLog()
+                     return expression
+@@ -1604,6 +1606,11 @@
+                         expression = self.parse_expression(operands[0], ctx, **kwargs)
+                         expression.uninterpreted_func = FNumericScalar(operator, *operands[1:])
+                     else:
++                        if isinstance(operands, NumericType):
++                            if operator in {'degrees', 'radians'} and operands == 0:
++                                return FDigits(0)
++                            if operator == 'exp' and operands == 0:
++                                return FDigits(1)
+                         expression = self.parse_expression(operands, ctx, **kwargs)
+                         expression.uninterpreted_func = FNumericScalar(operator)
+                     return expression

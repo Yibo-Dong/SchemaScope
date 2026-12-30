@@ -1,0 +1,21 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -196,6 +196,9 @@
+             case 'char':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], int):
+                     return chr(literal_values[0])
++            case 'json_quote':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return json.dumps(literal_values[0])
+     except (TypeError, ValueError):
+         return None
+     return None
+@@ -245,6 +248,8 @@
+             if isinstance(parsed, str):
+                 return parsed
+             return str(parsed)
++        case 'json_quote':
++            return json.dumps(operands['literal'])
+     return None
+ 
+ 

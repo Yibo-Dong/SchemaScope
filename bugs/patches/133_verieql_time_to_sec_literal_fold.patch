@@ -1,0 +1,19 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1807,6 +1807,16 @@
+                     expression = expr[0]
+                     expression.uninterpreted_func = FTemporalExtract(operator, *expr[1:])
+                     return expression
++                case 'time_to_sec':
++                    if (
++                            isinstance(operands, dict) and set(operands) == {'time'} and
++                            isinstance(operands['time'], dict) and set(operands['time']) == {'date'}
++                    ):
++                        hour, minute, second = [int(part) for part in operands['time']['date'].split(':')]
++                        return FDigits(hour * 3600 + minute * 60 + second)
++                    expression = self.parse_expression(operands, ctx, **kwargs)
++                    expression.uninterpreted_func = FTemporalExtract(operator)
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

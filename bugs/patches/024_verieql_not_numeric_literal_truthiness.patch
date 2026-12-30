@@ -1,0 +1,11 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1316,7 +1316,7 @@
+                     elif isinstance(operands, bool):  # NOT False
+                         return self.parse_expression(not operands, ctx, **kwargs)
+                     elif isinstance(operands, NumericType):  # NOT 0
+-                        return self.parse_expression(operands != 0, ctx, **kwargs)
++                        return self.parse_expression(operands == 0, ctx, **kwargs)
+                     elif (isinstance(operands, dict) and len(operands) == 1):
+                         operands = [self.parse_expression(operands, ctx, **kwargs)]
+                     else:

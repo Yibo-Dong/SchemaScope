@@ -1,0 +1,15 @@
+[
+  {
+    "checker": "veriEQL",
+    "family_id": "F010_F011_F012_residual",
+    "target_class": "empty_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "id_is_not_null_filter"
+    ],
+    "statuses": [],
+    "reason": "Current-state retest resolves 63/64 cases in each F010-F012 family, leaving only the id IS NOT NULL tautological-filter empty-aggregate residual. This is pair-id guarded to avoid masking the fixed cases."
+  }
+]

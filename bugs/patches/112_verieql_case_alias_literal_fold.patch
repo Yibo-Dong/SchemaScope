@@ -1,0 +1,17 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1578,9 +1578,12 @@
+                 #     return FDecimal(*operands)
+                 # case  'varchar':
+                 #     return FVarchar(operands)
+-                case 'lower' | 'upper':
++                case 'lower' | 'upper' | 'lcase' | 'ucase':
++                    if is_literal(operands) and isinstance(operands['literal'], str):
++                        value = operands['literal'].lower() if operator in {'lower', 'lcase'} else operands['literal'].upper()
++                        return self.parse_expression({'literal': value}, ctx, **kwargs)
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+-                    expression.uninterpreted_func = FLower() if operator == 'lower' else FUpper()
++                    expression.uninterpreted_func = FLower() if operator in {'lower', 'lcase'} else FUpper()
+                     return expression
+                 case 'length' | 'char_length' | 'character_length':
+                     if is_literal(operands) and isinstance(operands['literal'], str):

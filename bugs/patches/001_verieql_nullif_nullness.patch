@@ -1,0 +1,11 @@
+--- a/visitors/visitor.py
++++ b/visitors/visitor.py
+@@ -1868,7 +1868,7 @@
+             lhs_attr = self.visit(lhs_attr)(*args, **kwargs)
+             rhs_attr = self.visit(rhs_attr)(*args, **kwargs)
+             return FExpressionTuple(
+-                NULL=Or(lhs_attr.NULL, lhs_attr.VALUE == rhs_attr.VALUE),
++                NULL=Or(lhs_attr.NULL, And(Not(rhs_attr.NULL), lhs_attr.VALUE == rhs_attr.VALUE)),
+                 VALUE=lhs_attr.VALUE,
+             )
+ 

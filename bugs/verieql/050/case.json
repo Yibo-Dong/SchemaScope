@@ -1,0 +1,95 @@
+{
+  "example_id": "verieql/050",
+  "checker": "veriEQL",
+  "family_id": "050_verieql_mod_mysql_semantics",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_numeric_mod_function_predicate__zero_divisor_null_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE MOD(id, 0) IS NULL",
+      "SELECT id FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "numeric_mod_function_predicate",
+    "features": [
+      "integer_arithmetic",
+      "mod",
+      "null",
+      "numeric_function",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "MOD must follow the sign of the dividend and return NULL for a zero divisor.",
+  "patch": "patches/050_verieql_mod_mysql_semantics.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

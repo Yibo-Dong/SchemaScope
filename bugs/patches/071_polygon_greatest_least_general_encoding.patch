@@ -1,0 +1,62 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -49,6 +49,23 @@
+     if node.operator == 'neq':
+         return Bool(lhs != rhs), Bool(False)
+     return None
++
++
++def _encode_greatest_least(node, visitor):
++    if len(node.args) == 0:
++        raise NotImplementedError(repr(node))
++    args = [arg.accept(visitor) for arg in node.args]
++    vals = [EnsureInt(val) for val, _ in args]
++    null = Or([arg_null for _, arg_null in args])
++    val = vals[0]
++    for next_val in vals[1:]:
++        if node.operator == 'greatest':
++            val = If(val >= next_val, val, next_val)
++        elif node.operator == 'least':
++            val = If(val <= next_val, val, next_val)
++        else:
++            raise NotImplementedError(repr(node))
++    return val, null
+ 
+ 
+ def Max(args):
+@@ -779,7 +796,7 @@
+             if node.operator in ['greatest', 'least']:
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+-                raise NotImplementedError(repr(node))
++                return _encode_greatest_least(node, self)
+             if node.operator in ['left', 'right', 'repeat', 'lpad', 'rpad', 'reverse']:
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -8,7 +8,12 @@
+ 
+ from polygon.ast.expressions.operator import Operator
+ from polygon.variables import Variable
+-from polygon.visitors.expression_encoder import ExpressionEncoder, _literal_mysql_div, _literal_string_compare
++from polygon.visitors.expression_encoder import (
++    ExpressionEncoder,
++    _encode_greatest_least,
++    _literal_mysql_div,
++    _literal_string_compare,
++)
+ 
+ 
+ def GroupMax(args):
+@@ -320,6 +325,10 @@
+                 default_val, default_null = node.args[1].accept(self)
+ 
+                 return If(Not(if_null), if_val, default_val), And([if_null, default_null])
++            elif node.operator in ['greatest', 'least']:
++                if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++                    return Int(0), Bool(True)
++                return _encode_greatest_least(node, self)
+             elif node.operator == 'is_null':
+                 _, null = node.args[0].accept(self)
+ 

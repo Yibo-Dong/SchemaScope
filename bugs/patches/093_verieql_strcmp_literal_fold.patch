@@ -1,0 +1,22 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -183,6 +183,10 @@
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     value = literal_values[0].replace("\\", "\\\\").replace("'", "\\'")
+                     return f"'{value}'"
++            case 'strcmp':
++                if len(literal_values) == 2 and all(isinstance(value, str) for value in literal_values):
++                    lhs, rhs = literal_values
++                    return 0 if lhs == rhs else (-1 if lhs < rhs else 1)
+             case 'bit_length':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return len(literal_values[0].encode()) * 8
+@@ -1557,7 +1561,7 @@
+                      'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+-                     'bit_length' | 'octet_length':
++                     'bit_length' | 'octet_length' | 'strcmp':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

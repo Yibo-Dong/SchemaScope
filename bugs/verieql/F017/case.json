@@ -1,0 +1,119 @@
+{
+  "example_id": "verieql/F017",
+  "checker": "veriEQL",
+  "family_id": "F017",
+  "kind": "guard",
+  "case": {
+    "id": "atomic_neq_avg_sum_over_count_star_s001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT AVG(val) FROM T WHERE (id >= 0) AND (id >= 0)",
+      "SELECT SUM(val) / COUNT(*) FROM T WHERE (id >= 0) AND (id >= 0)"
+    ],
+    "dialect": "mysql",
+    "target_class": "aggregate_value_relation",
+    "features": [
+      "aggregation",
+      "null"
+    ]
+  },
+  "certification": {
+    "instances_checked": 77,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          },
+          {
+            "aux": 0,
+            "id": 1,
+            "info": "a",
+            "val": null
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        "-1.0000"
+      ]
+    ],
+    "q2_result": [
+      [
+        "-0.5000"
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "The guard covers AVG versus SUM divided by COUNT(*) on nullable input. Their denominators differ. The internal fault has not been isolated.",
+  "guard": "guards/024_constraint_aware_retest_corrections.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

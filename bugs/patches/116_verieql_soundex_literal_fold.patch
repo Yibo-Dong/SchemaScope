@@ -1,0 +1,51 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -45,6 +45,29 @@
+ from visitors.interm_function import IntermFunc
+ 
+ ExcutableType = NumericType | FDigits | bool
++
++
++def _mysql_soundex(value):
++    if value == '':
++        return ''
++    codes = {
++        **dict.fromkeys('BFPV', '1'),
++        **dict.fromkeys('CGJKQSXZ', '2'),
++        **dict.fromkeys('DT', '3'),
++        'L': '4',
++        **dict.fromkeys('MN', '5'),
++        'R': '6',
++    }
++    first = value[0].upper()
++    result = [first]
++    previous = codes.get(first, '')
++    for ch in value[1:].upper():
++        code = codes.get(ch, '')
++        if code and code != previous:
++            result.append(code)
++        if ch not in 'HW':
++            previous = code
++    return ''.join(result)[:4].ljust(4, '0')
+ 
+ 
+ def is_literal(query):
+@@ -201,6 +224,9 @@
+             case 'json_quote':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return json.dumps(literal_values[0])
++            case 'soundex':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return _mysql_soundex(literal_values[0])
+             case 'to_base64':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return base64.b64encode(literal_values[0].encode()).decode()
+@@ -1647,7 +1673,7 @@
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+                      'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
+-                     'insert' | 'make_set' | 'export_set':
++                     'insert' | 'make_set' | 'export_set' | 'soundex':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

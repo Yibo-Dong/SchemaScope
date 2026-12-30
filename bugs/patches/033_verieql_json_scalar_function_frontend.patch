@@ -1,0 +1,72 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1302,6 +1302,14 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression
++                case 'json_extract' | 'json_unquote' | 'json_type' | 'json_valid':
++                    if isinstance(operands, list):
++                        expression = self.parse_expression(operands[0], ctx, **kwargs)
++                        expression.uninterpreted_func = FJsonScalar(operator, *operands[1:])
++                    else:
++                        expression = self.parse_expression(operands, ctx, **kwargs)
++                        expression.uninterpreted_func = FJsonScalar(operator)
++                    return expression
+                 # case  'to_days':
+                 #     if isinstance(operands, dict) and 'literal' in operands:
+                 #         # since we do not support DATE type
+--- a/formulas/expressions/__init__.py
++++ b/formulas/expressions/__init__.py
+@@ -55,6 +55,7 @@
+     FSqrt,
+     FLog,
+     FTemporalExtract,
++    FJsonScalar,
+     UninterFunctionType,
+ )
+ 
+@@ -86,6 +87,7 @@
+     'FSqrt',
+     'FLog',
+     'FTemporalExtract',
++    'FJsonScalar',
+     'UninterFunctionType',
+ 
+     'FInPredicate',
+--- a/formulas/expressions/uniter_functions/__init__.py
++++ b/formulas/expressions/uniter_functions/__init__.py
+@@ -8,6 +8,7 @@
+ from .double import FDouble
+ from .float import FFloat
+ from .integer import FInteger
++from .json_funcs import FJsonScalar
+ from .length import FLength
+ from .lower import FLower
+ from .numeric import FNumeric
+@@ -25,7 +26,7 @@
+                       FInteger | FDouble | FVarchar | FBoolean | FDecimal | \
+                       FUpper | FLower | FLength | FTrim | FSubstring | \
+                       FReplace | FLeft | FFloor | FCeil | FSqrt | FLog | \
+-                      FTemporalExtract | FNumeric | FFloat
++                      FTemporalExtract | FJsonScalar | FNumeric | FFloat
+ 
+ __all__ = [
+     'FRound',
+@@ -52,5 +53,6 @@
+     'FSqrt',
+     'FLog',
+     'FTemporalExtract',
++    'FJsonScalar',
+     'UninterFunctionType',
+ ]
+--- /dev/null
++++ b/formulas/expressions/uniter_functions/json_funcs.py
+@@ -0,0 +1,8 @@
++from formulas import register_formula
++from formulas.expressions.uniter_functions.base_function import FUninterpretedFunction
++
++
++@register_formula('json_scalar')
++class FJsonScalar(FUninterpretedFunction):
++    def __init__(self, func_name, *params):
++        super(FJsonScalar, self).__init__(operands=[str(func_name).upper(), *params])

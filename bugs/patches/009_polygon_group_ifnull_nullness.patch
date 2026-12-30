@@ -1,0 +1,11 @@
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -306,7 +306,7 @@
+                 if_val, if_null = node.args[0].accept(self)
+                 default_val, default_null = node.args[1].accept(self)
+ 
+-                return If(Not(if_null), if_val, default_val), default_null
++                return If(Not(if_null), if_val, default_val), And([if_null, default_null])
+             elif node.operator == 'is_null':
+                 _, null = node.args[0].accept(self)
+ 

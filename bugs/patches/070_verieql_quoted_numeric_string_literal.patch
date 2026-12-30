@@ -1,0 +1,120 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -46,6 +46,30 @@
+ 
+ def is_literal(query):
+     return isinstance(query, dict) and len(query) == 1 and 'literal' in query
++
++
++def _literal_string_compare(operator, operands):
++    if not (
++            isinstance(operands, list) and
++            len(operands) == 2 and
++            all(is_literal(opd) and isinstance(opd['literal'], str) for opd in operands)
++    ):
++        return None
++    lhs, rhs = operands[0]['literal'], operands[1]['literal']
++    match operator:
++        case 'lt':
++            return lhs < rhs
++        case 'lte':
++            return lhs <= rhs
++        case 'gt':
++            return lhs > rhs
++        case 'gte':
++            return lhs >= rhs
++        case 'eq':
++            return lhs == rhs
++        case 'neq':
++            return lhs != rhs
++    return None
+ 
+ 
+ def eval_operation(operator: FOperator, operands: list):
+@@ -878,14 +902,13 @@
+                     def _f(operands):
+                         if str.startswith(operands, 'Digits_'):
+                             opd = operands[7:]
++                            try:
++                                symbol = float(opd)
++                                if symbol == int(symbol):
++                                    symbol = int(symbol)
++                            except:
++                                symbol = self.scope._declare_value(FSymbol(operands), register=True)
+                         else:
+-                            opd = operands
+-                        try:
+-                            symbol = float(opd)
+-                            if symbol == int(symbol):
+-                                symbol = int(symbol)
+-                        except:
+-                            # operands = operands.replace(':', '_').replace('-', '_').replace('/', '_')
+                             symbol = self.scope._declare_value(FSymbol(operands), register=True)
+                         return symbol  # string
+ 
+@@ -1173,6 +1196,9 @@
+                                                       [eval_operation(FOperator('not'), [e]) for e in new_expr])
+                         return new_expr
+                 case 'lt' | 'lte' | 'gt' | 'gte':
++                    literal_cmp = _literal_string_compare(operator, operands)
++                    if literal_cmp is not None:
++                        return FDigits(int(literal_cmp))
+                     # A (<|<=, >|>=) expr (<|<=, >|>=) B
+                     expr = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
+                     if isinstance(operands[0], Dict) and len(operands[0]) > 0:
+@@ -1393,6 +1419,9 @@
+                     # NAME IS NOT TRUE => {'neq': ['NAME', True]}
+                     # NAME IS FALSE => {'eq': ['NAME', False]}
+                     # NAME IS NOT FALSE => {'neq': ['NAME', FALSE]}
++                    literal_cmp = _literal_string_compare(operator, operands)
++                    if literal_cmp is not None:
++                        return FDigits(int(literal_cmp))
+                     if operator == 'eq' and operands[-1] == IS_TRUE:
+                         return FIsTruePredicate(self.parse_expression(operands[0], ctx, **kwargs))
+                     elif operator == 'eq' and operands[-1] == IS_FALSE:
+--- a/parsers/sql_parser.py
++++ b/parsers/sql_parser.py
+@@ -108,16 +108,9 @@
+                     obj[k] = _remove_dots(v)
+                     if k == 'literal':
+                         if isinstance(v, str) and len(v) > 0:
+-                            if str.isdigit(v[0]):
+-                                try:
+-                                    numeric_v = float(v)
+-                                    if numeric_v == int(v):
+-                                        numeric_v = int(v)
+-                                    v = numeric_v
+-                                except:
+-                                    if re.match(r'\d+ DAY', v):
+-                                        v = ''.join(char for char in v if str.isdigit(char))
+-                                        v = int(v)
++                            if re.match(r'\d+ DAY', v):
++                                v = ''.join(char for char in v if str.isdigit(char))
++                                v = int(v)
+                                     # else:
+                                     #     v = re.sub(r'\s|-', '_', v)
+                             # else:
+@@ -125,18 +118,11 @@
+                         elif isinstance(v, list):
+                             new_vs = []
+                             for s in v:
+-                                if len(s) > 0 and str.isdigit(s[0]):
+-                                    try:
+-                                        numeric_s = float(s)
+-                                        if numeric_s == int(s):
+-                                            numeric_s = int(s)
+-                                        s = numeric_s
+-                                    except:
+-                                        if re.match(r'\d+ DAY', v):
+-                                            v = ''.join(char for char in v if str.isdigit(char))
+-                                            v = int(v)
+-                                        # else:
+-                                        #     v = re.sub(r'\s|-', '_', v)
++                                if len(s) > 0 and re.match(r'\d+ DAY', s):
++                                    s = ''.join(char for char in s if str.isdigit(char))
++                                    s = int(s)
++                                    new_vs.append(s)
++                                elif len(s) > 0:
+                                     new_vs.append(s)
+                                 elif len(s) == 0:
+                                     new_vs.append(SPACE_STRING)

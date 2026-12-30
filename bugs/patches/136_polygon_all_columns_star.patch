@@ -1,0 +1,29 @@
+--- a/polygon/sql_parser.py
++++ b/polygon/sql_parser.py
+@@ -377,9 +377,14 @@
+ 
+     def parse_select(self, select_clause: list | dict | str) -> Project:
+         target_list = []
++        def star_name(item):
++            source = item.get('all_columns')
++            return '*' if not source else f'{source}.*'
+         if isinstance(select_clause, list):
+             for attr in select_clause:
+-                if 'value' in attr:
++                if isinstance(attr, dict) and 'all_columns' in attr and 'value' not in attr:
++                    target_list.append(Attribute(star_name(attr)))
++                elif 'value' in attr:
+                     alias = None
+                     if 'name' in attr:
+                         alias = attr['name']
+@@ -401,7 +406,9 @@
+         elif isinstance(select_clause, str):
+             target_list.append(Attribute(select_clause))
+         elif isinstance(select_clause, dict):
+-            if 'value' in select_clause:
++            if 'all_columns' in select_clause and 'value' not in select_clause:
++                target_list.append(Attribute(star_name(select_clause)))
++            elif 'value' in select_clause:
+                 alias = None
+                 if 'name' in select_clause:
+                     alias = select_clause['name']

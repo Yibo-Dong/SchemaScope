@@ -1,0 +1,14 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1412,7 +1412,10 @@
+                     elif isinstance(operands, str):
+                         operands = [self.parse_expression(operands, ctx, **kwargs)]
+                     elif (isinstance(operands, dict) and len(operands) == 1):
+-                        operands = [self.parse_expression(operands, ctx, **kwargs)]
++                        parsed_operand = self.parse_expression(operands, ctx, **kwargs)
++                        if isinstance(parsed_operand, FDigits):
++                            return self.parse_expression(parsed_operand.value == 0, ctx, **kwargs)
++                        operands = [parsed_operand]
+                     else:
+                         operands = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
+                     expr = eval_operation(FOperator(operator), operands)

@@ -1,0 +1,15 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -908,6 +908,12 @@
+                         return exprs[0]
+                     else:
+                         return FCoalescePredicate(exprs)
++                case 'concat':
++                    if not isinstance(operands, list):
++                        operands = [operands]
++                    if any(opd == {'null': None} for opd in operands):
++                        return FNull()
++                    raise NotSupportedError('CONCAT without a literal NULL argument')
+                 case 'round':
+                     if not isinstance(operands, list):
+                         operands = [operands]

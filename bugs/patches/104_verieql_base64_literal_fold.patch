@@ -1,0 +1,33 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1,4 +1,5 @@
+ # -*- coding:utf-8 -*-
++import base64
+ import datetime
+ import itertools
+ import json
+@@ -200,6 +201,15 @@
+             case 'json_quote':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return json.dumps(literal_values[0])
++            case 'to_base64':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    return base64.b64encode(literal_values[0].encode()).decode()
++            case 'from_base64':
++                if len(literal_values) == 1 and isinstance(literal_values[0], str):
++                    try:
++                        return base64.b64decode(literal_values[0], validate=True).decode()
++                    except (ValueError, UnicodeDecodeError):
++                        return FNull()
+             case 'conv':
+                 if (
+                         len(literal_values) == 3 and
+@@ -1595,7 +1605,7 @@
+                      'ascii' | 'ord' | 'crc32' | 'md5' | 'sha1' | 'sha2' | \
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+-                     'bit_length' | 'octet_length' | 'strcmp' | 'conv':
++                     'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

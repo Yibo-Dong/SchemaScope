@@ -1,0 +1,23 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -275,6 +275,20 @@
+             except (ValueError, UnicodeDecodeError):
+                 return Int(0), Bool(True)
+             return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator == 'insert':
++        if (
++                len(node.args) == 4 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int) and
++                isinstance(node.args[2], Literal) and isinstance(node.args[2].value, int) and
++                isinstance(node.args[3], Literal) and isinstance(node.args[3].value, str)
++        ):
++            value, pos, length, replacement = [arg.value for arg in node.args]
++            if pos <= 0 or pos > len(value):
++                return Int(visitor.env.string_hash(value)), Bool(False)
++            start = pos - 1
++            result = value[:start] + replacement + value[start + length:]
++            return Int(visitor.env.string_hash(result)), Bool(False)
+     if node.operator == 'conv':
+         if (
+                 len(node.args) == 3 and

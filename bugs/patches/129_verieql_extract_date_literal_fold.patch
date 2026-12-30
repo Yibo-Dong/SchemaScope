@@ -1,0 +1,27 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1778,6 +1778,24 @@
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     expression.uninterpreted_func = FTemporalExtract(operator)
+                     return expression
++                case 'extract':
++                    if (
++                            isinstance(operands, list) and len(operands) == 2 and
++                            isinstance(operands[0], str) and
++                            isinstance(operands[1], dict) and set(operands[1]) == {'date'} and
++                            isinstance(operands[1]['date'], dict) and set(operands[1]['date']) == {'date'}
++                    ):
++                        year, month, day = [int(part) for part in operands[1]['date']['date'].split('-')]
++                        match operands[0].lower():
++                            case 'year':
++                                return FDigits(year)
++                            case 'month':
++                                return FDigits(month)
++                            case 'day' | 'dayofmonth':
++                                return FDigits(day)
++                    expression = self.parse_expression(operands[1], ctx, **kwargs)
++                    expression.uninterpreted_func = FTemporalExtract(operands[0])
++                    return expression
+                 case 'sign':
+                     expression = self.parse_expression(operands, ctx, **kwargs)
+                     return FCasePredicate([

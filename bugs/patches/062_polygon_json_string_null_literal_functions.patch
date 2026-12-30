@@ -1,0 +1,16 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -749,6 +749,13 @@
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+                 raise NotImplementedError(repr(node))
++            if node.operator in [
++                'json_quote', 'json_unquote', 'json_type', 'json_valid', 'json_length',
++                'ascii', 'ord', 'md5', 'sha1', 'sha2', 'hex', 'unhex'
++            ]:
++                if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++                    return Int(0), Bool(True)
++                raise NotImplementedError(repr(node))
+             if node.operator in ['trim', 'ltrim', 'rtrim']:
+                 return node.args[0].accept(self)
+             # print(self.table)

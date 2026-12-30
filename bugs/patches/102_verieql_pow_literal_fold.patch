@@ -1,0 +1,19 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -1324,7 +1324,15 @@
+                 case 'var_samp':
+                     # return self._parse_agg_expr(FVarSamp, operator, operands, ctx, **kwargs)
+                     raise NotSupportedError('`stddev_samp` might bring unknown.')
+-                case 'power':
++                case 'power' | 'pow':
++                    if (
++                            isinstance(operands, list) and len(operands) == 2 and
++                            all(isinstance(opd, NumericType) for opd in operands)
++                    ):
++                        result = operands[0] ** operands[1]
++                        if isinstance(result, float) and not result.is_integer():
++                            raise NotSupportedError(f'Non-integer POW literal result: {expr}')
++                        return FDigits(int(result))
+                     expr = [self.parse_expression(opd, ctx, **kwargs) for opd in operands]
+                     return FPowerPredicate(*expr)
+                 case 'in':

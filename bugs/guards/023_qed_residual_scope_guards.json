@@ -1,0 +1,484 @@
+[
+  {
+    "checker": "qed",
+    "family_id": "QG-0001-string_literal_scalar_projection",
+    "target_class": "string_literal_scalar_projection",
+    "failure_class": "crash",
+    "features": [
+      "literal_constant",
+      "scalar_expression",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0002-numeric_literal_scalar_projection",
+    "target_class": "numeric_literal_scalar_projection",
+    "failure_class": "crash",
+    "features": [
+      "literal_constant",
+      "numeric_function",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0003-left_inner_nonnull_boundary",
+    "target_class": "left_inner_nonnull_boundary",
+    "failure_class": "crash",
+    "features": [
+      "constraint",
+      "left_join",
+      "null",
+      "self_join",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual cases depend on constraints or contract facts that are not reliably preserved through QED internal processing; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0004-window_frame_boundary",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "semantic_template",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0005-window_full_order_boundary",
+    "target_class": "window_full_order_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0006-window_partition_aggregate_boundary",
+    "target_class": "window_partition_aggregate_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0007-window_rank_partition_boundary",
+    "target_class": "window_rank_partition_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0008-cast_identity",
+    "target_class": "cast_identity",
+    "failure_class": "crash",
+    "features": [
+      "constraint",
+      "predicate_logic",
+      "type_coercion"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual cases depend on constraints or contract facts that are not reliably preserved through QED internal processing; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0009-is_predicate_numeric_truthiness",
+    "target_class": "is_predicate_numeric_truthiness",
+    "failure_class": "crash",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "is_false",
+      "is_true",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0010-left_join_pk_identity",
+    "target_class": "left_join_pk_identity",
+    "failure_class": "crash",
+    "features": [
+      "constraint",
+      "left_join",
+      "self_join"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual cases depend on constraints or contract facts that are not reliably preserved through QED internal processing; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0011-ordering_limit_position",
+    "target_class": "ordering_limit_position",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0012-window_rank_filter",
+    "target_class": "window_rank_filter",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual window/order cases remain outside robust QED semantic modeling; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0013-temporal_literal_scalar_projection",
+    "target_class": "temporal_literal_scalar_projection",
+    "failure_class": "crash",
+    "features": [
+      "literal_constant",
+      "scalar_expression",
+      "semantic_template",
+      "temporal_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0014-is_truth_numeric_expression_semantics",
+    "target_class": "is_truth_numeric_expression_semantics",
+    "failure_class": "crash",
+    "features": [
+      "arithmetic",
+      "boolean_not",
+      "comparison",
+      "semantic_template",
+      "where"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0015-cast_identity",
+    "target_class": "cast_identity",
+    "failure_class": "crash",
+    "features": [
+      "cast",
+      "constraint",
+      "scalar_expression",
+      "semantic_template",
+      "type_coercion"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual cases depend on constraints or contract facts that are not reliably preserved through QED internal processing; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0016-left_join_pk_identity",
+    "target_class": "left_join_pk_identity",
+    "failure_class": "crash",
+    "features": [
+      "constraint",
+      "join",
+      "left_join",
+      "self_join",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual cases depend on constraints or contract facts that are not reliably preserved through QED internal processing; route them to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0017-not_numeric_literal_truthiness",
+    "target_class": "not_numeric_literal_truthiness",
+    "failure_class": "crash",
+    "features": [
+      "boolean_not",
+      "numeric_literal",
+      "semantic_template",
+      "where"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0018-temporal_extract_function_projection",
+    "target_class": "temporal_extract_function_projection",
+    "failure_class": "crash",
+    "features": [
+      "projection",
+      "scalar_function",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0019-not_column_numeric_truthiness",
+    "target_class": "not_column_numeric_truthiness",
+    "failure_class": "crash",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "semantic_template",
+      "where"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0020-having_truthiness_predicate",
+    "target_class": "having_truthiness_predicate",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "grouping",
+      "having",
+      "semantic_template",
+      "truthiness"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0021-numeric_scalar_function_projection",
+    "target_class": "numeric_scalar_function_projection",
+    "failure_class": "crash",
+    "features": [
+      "arithmetic",
+      "projection",
+      "scalar_function",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0022-empty_aggregate",
+    "target_class": "empty_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual semantic case remains after local fixes; route it to UNKNOWN rather than accepting a definite verdict."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0023-string_scalar_function_projection",
+    "target_class": "string_scalar_function_projection",
+    "failure_class": "crash",
+    "features": [
+      "coalesce",
+      "nullif",
+      "projection",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0024-json_scalar_function_projection",
+    "target_class": "json_scalar_function_projection",
+    "failure_class": "crash",
+    "features": [
+      "mysql_json",
+      "projection",
+      "scalar_function",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0025-empty_aggregate",
+    "target_class": "empty_aggregate",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0026-string_codepoint_function_projection",
+    "target_class": "string_codepoint_function_projection",
+    "failure_class": "crash",
+    "features": [
+      "projection",
+      "scalar_function",
+      "semantic_template",
+      "string_function"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0027-greatest_least_literal_null_propagation",
+    "target_class": "greatest_least_literal_null_propagation",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0028-count_literal_null_zero",
+    "target_class": "count_literal_null_zero",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "count",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0029-distinct_aggregate_argument_unwrap",
+    "target_class": "distinct_aggregate_argument_unwrap",
+    "failure_class": "crash",
+    "features": [
+      "aggregation",
+      "distinct",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "ERROR"
+    ],
+    "reason": "QED residual frontend/prover crashes remain after local fixes; guard the family so the checker rejects it instead of crashing."
+  },
+  {
+    "checker": "qed",
+    "family_id": "QG-0030-group_by_constant_empty_boundary",
+    "target_class": "group_by_constant_empty_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "grouping",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "QED residual semantic case remains after local fixes; route it to UNKNOWN rather than accepting a definite verdict."
+  }
+]

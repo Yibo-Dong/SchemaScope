@@ -1,0 +1,19 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -207,6 +207,16 @@
+                 return Int(parts.index(node.args[0].value) + 1), Bool(False)
+             except ValueError:
+                 return Int(0), Bool(False)
++    if node.operator == 'bin':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            return Int(visitor.env.string_hash(format(node.args[0].value, 'b'))), Bool(False)
++    if node.operator == 'oct':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            return Int(visitor.env.string_hash(format(node.args[0].value, 'o'))), Bool(False)
++    if node.operator == 'quote':
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = node.args[0].value.replace("\\", "\\\\").replace("'", "\\'")
++            return Int(visitor.env.string_hash(f"'{value}'")), Bool(False)
+     return None
+ 
+ 

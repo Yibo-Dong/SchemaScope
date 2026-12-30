@@ -1,0 +1,19 @@
+body { margin: 0; color: #1e3143; background: #f6f8f9; font: 16px/1.55 system-ui, sans-serif; }
+main { width: min(1150px, 92vw); margin: 2rem auto 5rem; }
+nav { padding-bottom: 1rem; border-bottom: 1px solid #cad4dc; font-weight: 600; }
+nav a { margin-left: 1.4rem; }
+h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.15; }
+h1 { font-size: clamp(2rem,5vw,3.5rem); margin-bottom: .5rem; }
+h2 { margin: 2.6rem 0 1rem; font-size: 1.8rem; }
+p { max-width: 78ch; }
+a, summary { color: #006764; text-underline-offset: .2em; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: .75rem 1.75rem; }
+figure { margin: .3rem 0; padding: 1rem; background: white; border-top: .2rem solid #85afa9; }
+img { display: block; width: 100%; max-height: 320px; object-fit: contain; margin-top: 1rem; }
+input { width: min(28rem,100%); padding: .6rem; margin-top: .5rem; border: 1px solid #94a9b6; font: inherit; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 1rem; }
+td, th { text-align: left; vertical-align: top; padding: .7rem; border-bottom: 1px solid #d5dfe4; }
+th { background: #193648; color: white; }
+tbody tr:nth-child(even) { background: white; }
+code { white-space: nowrap; }

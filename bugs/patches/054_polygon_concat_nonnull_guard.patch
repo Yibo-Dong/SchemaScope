@@ -1,0 +1,11 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -713,7 +713,7 @@
+             if node.operator == 'concat':
+                 if any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
+                     return Int(0), Bool(True)
+-                return node.args[0].accept(self)
++                raise NotImplementedError(repr(node))
+             if node.operator in ['trim', 'ltrim', 'rtrim']:
+                 return node.args[0].accept(self)
+             # print(self.table)

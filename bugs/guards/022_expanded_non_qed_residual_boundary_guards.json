@@ -1,0 +1,735 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "RG-0001-polygon-aggregate_avg_max_boundary",
+    "target_class": "aggregate_avg_max_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "numeric",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0002-polygon-aggregate_avg_min_boundary",
+    "target_class": "aggregate_avg_min_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "numeric",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0003-polygon-avg_sum_boundary",
+    "target_class": "avg_sum_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "numeric",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0004-polygon-case_aggregate_else_boundary",
+    "target_class": "case_aggregate_else_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0005-polygon-count_distinct_null_bucket",
+    "target_class": "count_distinct_null_bucket",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "null",
+      "semantic_template",
+      "subquery"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0006-polygon-count_distinct_nullable_boundary",
+    "target_class": "count_distinct_nullable_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0007-polygon-count_star_vs_nullable",
+    "target_class": "count_star_vs_nullable",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0008-polygon-empty_aggregate",
+    "target_class": "empty_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0009-polygon-empty_avg_count_boundary",
+    "target_class": "empty_avg_count_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0010-polygon-empty_max_count_boundary",
+    "target_class": "empty_max_count_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0011-polygon-empty_min_count_boundary",
+    "target_class": "empty_min_count_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0012-polygon-group_count_nullable_boundary",
+    "target_class": "group_count_nullable_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "advanced_grouping",
+      "aggregation",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0013-polygon-having_aggregate_pushdown",
+    "target_class": "having_aggregate_pushdown",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "advanced_grouping",
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0014-polygon-having_case_boundary",
+    "target_class": "having_case_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "empty_input",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0015-polygon-having_count_all_boundary",
+    "target_class": "having_count_all_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0016-polygon-having_count_zero_boundary",
+    "target_class": "having_count_zero_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0017-polygon-having_sum_null_boundary",
+    "target_class": "having_sum_null_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0018-polygon-min_max_boundary",
+    "target_class": "min_max_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "numeric",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0019-polygon-nullif_aggregate",
+    "target_class": "nullif_aggregate",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0020-polygon-sum_coalesce_boundary",
+    "target_class": "sum_coalesce_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "coalesce",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0021-polygon-sum_count_nullable",
+    "target_class": "sum_count_nullable",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0022-polygon-sum_count_nullable_boundary",
+    "target_class": "sum_count_nullable_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual aggregation/NULL/bag behavior requires broader semantic modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0023-polygon-absolute_value_boundary",
+    "target_class": "absolute_value_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "arithmetic",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0024-polygon-coalesce_null_normalization",
+    "target_class": "coalesce_null_normalization",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "coalesce",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0025-polygon-coalesce_projection_boundary",
+    "target_class": "coalesce_projection_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "coalesce",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0026-polygon-distinct_bag_boundary",
+    "target_class": "distinct_bag_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "bag",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0027-polygon-mysql_conditionals",
+    "target_class": "mysql_conditionals",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "mysql_conditional",
+      "null",
+      "scalar_expression",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0028-polygon-mysql_null_safe",
+    "target_class": "mysql_null_safe",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "mysql_null_safe",
+      "null",
+      "predicate_logic",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0029-polygon-null_literal_where_boundary",
+    "target_class": "null_literal_where_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "null",
+      "predicate_logic",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0030-polygon-orderby_boolean_key_coercion",
+    "target_class": "orderby_boolean_key_coercion",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "boolean_coercion",
+      "limit",
+      "null",
+      "order_by",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual scalar/NULL semantic behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0031-polygon-self_join_multiplicity_boundary",
+    "target_class": "self_join_multiplicity_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "null",
+      "self_join",
+      "semantic_template"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual self-join bag/multiplicity behavior requires broader relational-multiset modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0032-polygon-self_join_pk_identity",
+    "target_class": "self_join_pk_identity",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "null",
+      "self_join"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual self-join bag/multiplicity behavior requires broader relational-multiset modeling changes; route the family to UNKNOWN."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0033-polygon-set_intersect_except",
+    "target_class": "set_intersect_except",
+    "failure_class": "crash",
+    "features": [
+      "constraint",
+      "set_operation"
+    ],
+    "statuses": [
+      "UNKNOWN"
+    ],
+    "reason": "Polygon residual set-operation behavior is outside the local repair closure; route the family to UNKNOWN rather than accepting crashes or definite wrong answers."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0034-polygon-set_union_distinct",
+    "target_class": "set_union_distinct",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "bag",
+      "constraint",
+      "semantic_template",
+      "set_operation",
+      "union"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual set-operation behavior is outside the local repair closure; route the family to UNKNOWN rather than accepting crashes or definite wrong answers."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0035-polygon-union_all_multiplicity_boundary",
+    "target_class": "union_all_multiplicity_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "bag",
+      "null",
+      "semantic_template",
+      "set_operation",
+      "union"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual set-operation behavior is outside the local repair closure; route the family to UNKNOWN rather than accepting crashes or definite wrong answers."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0036-polygon-union_all_null_duplicate_boundary",
+    "target_class": "union_all_null_duplicate_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "bag",
+      "null",
+      "semantic_template",
+      "set_operation",
+      "union"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon residual set-operation behavior is outside the local repair closure; route the family to UNKNOWN rather than accepting crashes or definite wrong answers."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0037-polygon-window_frame_boundary",
+    "target_class": "window_frame_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "semantic_template",
+      "window",
+      "window_frame"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0038-polygon-window_full_order_boundary",
+    "target_class": "window_full_order_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0039-polygon-window_order_direction",
+    "target_class": "window_order_direction",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "ordering_limit",
+      "window"
+    ],
+    "statuses": [
+      "NEQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0040-polygon-window_partition_aggregate_boundary",
+    "target_class": "window_partition_aggregate_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0041-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "bag",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0042-polygon-window_partition_frame",
+    "target_class": "window_partition_frame",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "constraint",
+      "window",
+      "window_over",
+      "window_partition"
+    ],
+    "statuses": [
+      "NEQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0043-polygon-window_rank_filter",
+    "target_class": "window_rank_filter",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "polygon",
+    "family_id": "RG-0044-polygon-window_rank_partition_boundary",
+    "target_class": "window_rank_partition_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "predicate_logic",
+      "semantic_template",
+      "window"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "Polygon does not safely model this window/order semantic boundary in the fixed checker path; route the residual family to UNKNOWN instead of accepting a definite verdict."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "RG-0045-verieql-aggregate_value_relation",
+    "target_class": "aggregate_value_relation",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "aggregation",
+      "null"
+    ],
+    "statuses": [
+      "EQ"
+    ],
+    "reason": "VeriEQL residual aggregation/NULL behavior remains outside the local repair closure; route the family to UNKNOWN."
+  },
+  {
+    "checker": "veriEQL",
+    "family_id": "RG-0046-verieql-count_literal_null_zero",
+    "target_class": "count_literal_null_zero",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "count",
+      "null",
+      "semantic_template"
+    ],
+    "statuses": [
+      "NEQ"
+    ],
+    "reason": "VeriEQL residual aggregation/NULL behavior remains outside the local repair closure; route the family to UNKNOWN."
+  }
+]

@@ -1,0 +1,66 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -150,6 +150,63 @@
+     if node.operator == 'space':
+         if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
+             return Int(visitor.env.string_hash(' ' * node.args[0].value)), Bool(False)
++    if node.operator in ['lpad', 'rpad']:
++        if (
++                len(node.args) == 3 and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                isinstance(node.args[1], Literal) and isinstance(node.args[1].value, int) and
++                isinstance(node.args[2], Literal) and isinstance(node.args[2].value, str)
++        ):
++            value, length, pad = node.args[0].value, node.args[1].value, node.args[2].value
++            if pad == '':
++                return Int(0), Bool(True)
++            if len(value) >= length:
++                result = value[:length]
++            else:
++                fill = (pad * ((length - len(value) + len(pad) - 1) // len(pad)))[:length - len(value)]
++                result = fill + value if node.operator == 'lpad' else value + fill
++            return Int(visitor.env.string_hash(result)), Bool(False)
++    if node.operator == 'replace':
++        if (
++                len(node.args) == 3 and
++                all(isinstance(arg, Literal) and isinstance(arg.value, str) for arg in node.args)
++        ):
++            return Int(visitor.env.string_hash(node.args[0].value.replace(node.args[1].value, node.args[2].value))), Bool(False)
++    if node.operator == 'locate':
++        if (
++                len(node.args) in {2, 3} and
++                all(isinstance(arg, Literal) for arg in node.args) and
++                isinstance(node.args[0].value, str) and isinstance(node.args[1].value, str)
++        ):
++            start = node.args[2].value - 1 if len(node.args) == 3 and isinstance(node.args[2].value, int) else 0
++            pos = node.args[1].value.find(node.args[0].value, start)
++            return Int(0 if pos < 0 else pos + 1), Bool(False)
++    if node.operator == 'instr':
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, str) for arg in node.args):
++            pos = node.args[0].value.find(node.args[1].value)
++            return Int(0 if pos < 0 else pos + 1), Bool(False)
++    if node.operator == 'field':
++        if len(node.args) >= 2 and all(isinstance(arg, Literal) for arg in node.args):
++            target = node.args[0].value
++            for idx, arg in enumerate(node.args[1:], start=1):
++                if target == arg.value:
++                    return Int(idx), Bool(False)
++            return Int(0), Bool(False)
++    if node.operator == 'elt':
++        if len(node.args) >= 2 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, int):
++            idx = node.args[0].value
++            if idx < 1 or idx >= len(node.args):
++                return Int(0), Bool(True)
++            arg = node.args[idx]
++            if isinstance(arg, Literal) and isinstance(arg.value, str):
++                return Int(visitor.env.string_hash(arg.value)), Bool(False)
++    if node.operator == 'find_in_set':
++        if len(node.args) == 2 and all(isinstance(arg, Literal) and isinstance(arg.value, str) for arg in node.args):
++            parts = node.args[1].value.split(',')
++            try:
++                return Int(parts.index(node.args[0].value) + 1), Bool(False)
++            except ValueError:
++                return Int(0), Bool(False)
+     return None
+ 
+ 

@@ -1,0 +1,119 @@
+{
+  "example_id": "polygon/RG-0035",
+  "checker": "polygon",
+  "family_id": "RG-0035-polygon-union_all_multiplicity_boundary",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_union_all_multiplicity_boundary__context_cte_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "WITH c0 AS (SELECT val FROM T UNION SELECT val FROM T) SELECT * FROM c0 WHERE 1 = 1",
+      "WITH c0 AS (SELECT val FROM T UNION ALL SELECT val FROM T) SELECT * FROM c0 WHERE 1 = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "union_all_multiplicity_boundary",
+    "features": [
+      "bag",
+      "null",
+      "semantic_template",
+      "set_operation",
+      "union"
+    ]
+  },
+  "certification": {
+    "instances_checked": 2,
+    "witness": {
+      "tables": {
+        "T": [
+          {
+            "aux": 0,
+            "id": 0,
+            "info": "a",
+            "val": -1
+          }
+        ]
+      }
+    },
+    "q1_result": [
+      [
+        -1
+      ]
+    ],
+    "q2_result": [
+      [
+        -1
+      ],
+      [
+        -1
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "Scope/contract boundary",
+  "rationale": "The failure to preserve UNION ALL multiplicity depends on a filtered reference to a CTE.",
+  "guard": "guards/022_expanded_non_qed_residual_boundary_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

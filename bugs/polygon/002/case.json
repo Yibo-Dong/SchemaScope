@@ -1,0 +1,105 @@
+{
+  "example_id": "polygon/002",
+  "checker": "polygon",
+  "family_id": "002_polygon_having_without_groupby_parser",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_having_global_group_predicate_boundary_001__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(*) FROM T HAVING COUNT(*) > 0",
+      "SELECT COUNT(*) FROM T WHERE 1 = 1"
+    ],
+    "dialect": "mysql",
+    "target_class": "having_aggregate_pushdown",
+    "features": [
+      "advanced_grouping",
+      "aggregation",
+      "having",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1,
+    "witness": {
+      "tables": {
+        "T": []
+      }
+    },
+    "q1_result": [],
+    "q2_result": [
+      [
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "NEQ",
+    "category": "Correct"
+  },
+  "family_label": "Frontend/parser gap",
+  "rationale": "The parser pushed HAVING into WHERE before aggregation. The fix preserves a HAVING clause over an implicit group.",
+  "patch": "patches/002_polygon_having_without_groupby_parser.patch",
+  "attribution": {
+    "status": "NEQ",
+    "category": "correct"
+  }
+}

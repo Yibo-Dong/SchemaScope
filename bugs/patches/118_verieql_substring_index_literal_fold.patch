@@ -1,0 +1,30 @@
+--- a/encoder.py
++++ b/encoder.py
+@@ -227,6 +227,18 @@
+             case 'soundex':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return _mysql_soundex(literal_values[0])
++            case 'substring_index':
++                if (
++                        len(literal_values) == 3 and isinstance(literal_values[0], str) and
++                        isinstance(literal_values[1], str) and isinstance(literal_values[2], int)
++                ):
++                    value, delimiter, count = literal_values
++                    if delimiter == '' or count == 0:
++                        return ''
++                    parts = value.split(delimiter)
++                    if count > 0:
++                        return delimiter.join(parts[:count])
++                    return delimiter.join(parts[count:])
+             case 'to_base64':
+                 if len(literal_values) == 1 and isinstance(literal_values[0], str):
+                     return base64.b64encode(literal_values[0].encode()).decode()
+@@ -1673,7 +1685,7 @@
+                      'hex' | 'unhex' | 'bin' | 'oct' | 'quote' | 'space' | \
+                      'elt' | 'field' | 'find_in_set' | 'instr' | 'locate' | \
+                      'bit_length' | 'octet_length' | 'strcmp' | 'conv' | 'to_base64' | 'from_base64' | \
+-                     'insert' | 'make_set' | 'export_set' | 'soundex':
++                     'insert' | 'make_set' | 'export_set' | 'soundex' | 'substring_index':
+                     if not isinstance(operands, list):
+                         operands = [operands]
+                     folded = _fold_literal_string_scalar(operator, operands)

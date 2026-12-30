@@ -1,0 +1,14 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F020",
+    "target_class": "count_pk_not_null",
+    "failure_class": "wrong_false_non_equivalent",
+    "features": [
+      "aggregation",
+      "constraint"
+    ],
+    "statuses": [],
+    "reason": "polygon claims aggregation and finite-domain/primary-key constraints, but returns spurious NEQ for COUNT(*) vs COUNT(primary_key) equivalences. This is kept separate from nullable COUNT filters because it depends on constraint/nullability handling."
+  }
+]

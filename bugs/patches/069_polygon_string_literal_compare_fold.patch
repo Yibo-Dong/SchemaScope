@@ -1,0 +1,61 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -30,6 +30,25 @@
+     if isinstance(quotient, float) and not quotient.is_integer():
+         raise NotImplementedError("MySQL / produced a non-integer DECIMAL result")
+     return Int(int(quotient)), Bool(False)
++
++
++def _literal_string_compare(node):
++    if len(node.args) != 2 or not all(isinstance(arg, Literal) and isinstance(arg.value, str) for arg in node.args):
++        return None
++    lhs, rhs = node.args[0].value, node.args[1].value
++    if node.operator == 'lt':
++        return Bool(lhs < rhs), Bool(False)
++    if node.operator == 'lte':
++        return Bool(lhs <= rhs), Bool(False)
++    if node.operator == 'gt':
++        return Bool(lhs > rhs), Bool(False)
++    if node.operator == 'gte':
++        return Bool(lhs >= rhs), Bool(False)
++    if node.operator == 'eq':
++        return Bool(lhs == rhs), Bool(False)
++    if node.operator == 'neq':
++        return Bool(lhs != rhs), Bool(False)
++    return None
+ 
+ 
+ def Max(args):
+@@ -232,6 +251,10 @@
+     def visit_Expression(self, node):
+         if node.operator == 'div':
+             return _literal_mysql_div(node)
++        if node.operator in ['gt', 'gte', 'lt', 'lte', 'eq', 'neq']:
++            literal_cmp = _literal_string_compare(node)
++            if literal_cmp is not None:
++                return literal_cmp
+         if node.operator in ['like', 'not_like']:
+             if len(node.args) != 2 or not isinstance(node.args[1], Literal) or \
+                     not isinstance(node.args[1].value, str) or \
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -8,7 +8,7 @@
+ 
+ from polygon.ast.expressions.operator import Operator
+ from polygon.variables import Variable
+-from polygon.visitors.expression_encoder import ExpressionEncoder, _literal_mysql_div
++from polygon.visitors.expression_encoder import ExpressionEncoder, _literal_mysql_div, _literal_string_compare
+ 
+ 
+ def GroupMax(args):
+@@ -216,6 +216,10 @@
+     def visit_Expression(self, node):
+         if node.operator == 'div':
+             return _literal_mysql_div(node)
++        if node.operator in ['gt', 'gte', 'lt', 'lte', 'eq', 'neq']:
++            literal_cmp = _literal_string_compare(node)
++            if literal_cmp is not None:
++                return literal_cmp
+         if isinstance(node.operator_callable, Operator):
+             args = [arg.accept(self) for arg in node.args]
+             vals = [val for val, _ in args]

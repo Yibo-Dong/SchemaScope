@@ -1,0 +1,15 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -479,6 +479,12 @@
+ 
+                 return If(Not(if_null), if_val, default_val), And([if_null, default_null])
+ 
++            if node.operator == 'nullif':
++                lhs_val, lhs_null = node.args[0].accept(self)
++                rhs_val, rhs_null = node.args[1].accept(self)
++                eq = And([Not(lhs_null), Not(rhs_null), lhs_val == rhs_val])
++                return lhs_val, Or([lhs_null, eq])
++
+             if node.operator == 'round':
+                 return node.args[0].accept(self)
+ 

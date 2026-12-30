@@ -1,0 +1,73 @@
+--- a/polygon/visitors/expression_encoder.py
++++ b/polygon/visitors/expression_encoder.py
+@@ -66,6 +66,40 @@
+         else:
+             raise NotImplementedError(repr(node))
+     return val, null
++
++
++NULL_AWARE_FUNCTIONS = {'coalesce', 'ifnull', 'nullif', 'if', 'concat_ws', 'isnull', 'field', 'elt',
++                        'make_set', 'interval', 'json_array', 'json_object', 'count'}
++
++
++def _literal_string_function(node, visitor):
++    if node.operator not in NULL_AWARE_FUNCTIONS and \
++            any(isinstance(arg, Literal) and arg.value is None for arg in node.args):
++        return Int(0), Bool(True)
++    if node.operator in ['length', 'char_length', 'character_length']:
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = node.args[0].value
++            if node.operator == 'length':
++                return Int(len(value.encode())), Bool(False)
++            return Int(len(value)), Bool(False)
++    if node.operator in ['lower', 'upper']:
++        if len(node.args) == 1 and isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str):
++            value = node.args[0].value.lower() if node.operator == 'lower' else node.args[0].value.upper()
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    if node.operator in ['substring', 'substr']:
++        if (
++                len(node.args) in {2, 3} and
++                isinstance(node.args[0], Literal) and isinstance(node.args[0].value, str) and
++                all(isinstance(arg, Literal) and isinstance(arg.value, int) for arg in node.args[1:])
++        ):
++            value = node.args[0].value
++            start = max(node.args[1].value - 1, 0)
++            if len(node.args) == 3:
++                value = value[start:start + node.args[2].value]
++            else:
++                value = value[start:]
++            return Int(visitor.env.string_hash(value)), Bool(False)
++    return None
+ 
+ 
+ def Max(args):
+@@ -821,6 +855,9 @@
+                 raise NotImplementedError(repr(node))
+             if node.operator in ['trim', 'ltrim', 'rtrim']:
+                 return node.args[0].accept(self)
++            literal_string_result = _literal_string_function(node, self)
++            if literal_string_result is not None:
++                return literal_string_result
+             # print(self.table)
+             raise NotImplementedError(repr(node))
+ 
+--- a/polygon/visitors/group_expression_encoder.py
++++ b/polygon/visitors/group_expression_encoder.py
+@@ -12,6 +12,7 @@
+     ExpressionEncoder,
+     _encode_greatest_least,
+     _literal_mysql_div,
++    _literal_string_function,
+     _literal_string_compare,
+ )
+ 
+@@ -438,6 +439,9 @@
+                 # else:
+                 #     raise NotImplementedError
+             else:
++                literal_string_result = _literal_string_function(node, self)
++                if literal_string_result is not None:
++                    return literal_string_result
+                 raise NotImplementedError(repr(node))
+ 
+     def visit_Attribute(self, node):

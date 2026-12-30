@@ -1,0 +1,96 @@
+{
+  "example_id": "polygon/039",
+  "checker": "polygon",
+  "family_id": "039_polygon_is_truth_numeric_semantics",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_is_true_numeric_truthiness_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT id FROM T WHERE (1 = 1) AND (val) IS TRUE",
+      "SELECT id FROM T WHERE (1 = 1) AND (val) <> 0"
+    ],
+    "dialect": "mysql",
+    "target_class": "is_predicate_numeric_truthiness",
+    "features": [
+      "boolean_not",
+      "comparison",
+      "is_false",
+      "is_true",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Encode IS TRUE and IS FALSE with MySQL numeric truth and NULL rules.",
+  "patch": "patches/039_polygon_is_truth_numeric_semantics.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}

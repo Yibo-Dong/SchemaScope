@@ -1,0 +1,104 @@
+{
+  "example_id": "qed/QG-0022",
+  "checker": "qed",
+  "family_id": "QG-0022-empty_aggregate",
+  "kind": "guard",
+  "case": {
+    "id": "catalog_group_by_constant_empty_boundary_006__mysql",
+    "workload": "main",
+    "label": "NEQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(*) FROM T GROUP BY 'x'",
+      "SELECT COUNT(*) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "empty_aggregate",
+    "features": [
+      "aggregation",
+      "empty_input",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1,
+    "witness": {
+      "tables": {
+        "T": []
+      }
+    },
+    "q1_result": [],
+    "q2_result": [
+      [
+        0
+      ]
+    ]
+  },
+  "original": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Wrong"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Global aggregation on an empty input yields one result row, whereas grouping by a constant yields none.",
+  "guard": "guards/023_qed_residual_scope_guards.json",
+  "attribution": {
+    "status": "UNKNOWN",
+    "category": "guarded"
+  }
+}

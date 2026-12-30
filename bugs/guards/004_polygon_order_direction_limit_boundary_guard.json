@@ -1,0 +1,14 @@
+[
+  {
+    "checker": "polygon",
+    "family_id": "F009",
+    "target_class": "order_direction_limit_boundary",
+    "failure_class": "wrong_false_equivalent",
+    "features": [
+      "ordering_limit",
+      "semantic_template"
+    ],
+    "statuses": [],
+    "reason": "Original Polygon paper does not define DESC or LIMIT; QueryEncoder also does not safely encode ORDER BY direction with LIMIT in this path. Guarded as out-of-paper-scope."
+  }
+]

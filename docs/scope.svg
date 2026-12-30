@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 490" fill="none" stroke="#1a1825" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <title>A magnifying glass reveals a difference in a stack of database tables</title>
+  <defs>
+    <path id="sheet" d="M70 221 259 124Q270 118 282 124L494 230Q506 236 494 242L305 337Q294 343 282 337L70 231Q60 226 70 221Z"/>
+    <path id="edge" d="M65 226V243Q65 246 71 249L282 355Q294 361 305 355L495 260Q500 257 500 254V236L294 340Z"/>
+    <path id="shade" d="M294 339 500 236V254Q500 257 495 260L305 355Q299 358 294 358Z"/>
+    <g id="lights" fill="#191726" stroke="none" transform="matrix(1 .5 0 1 87 244)">
+      <circle cy="4" r="3.1"/><circle cx="12" cy="4" r="3.1"/><circle cx="24" cy="4" r="3.1"/>
+    </g>
+    <g id="star"><path d="M0 -21Q2 -3 17 0Q2 2 0 21Q-2 2 -17 0Q-2 -3 0 -21Z"/></g>
+    <g id="glint" stroke-width="3"><path d="M-5 0H5M0 -5V5"/></g>
+    <clipPath id="top"><use href="#sheet"/></clipPath>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <path d="M0 0V6" stroke-width="2.7"/>
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1" fill="#251750" stroke="none"/>
+    </pattern>
+  </defs>
+  <path d="M58 335 271 232 508 346 297 457Z" fill="url(#dots)" stroke="none" opacity=".36"/>
+  <path d="M111 174C-5 226 16 305 102 337M372 114C485 47 605 108 539 199" stroke-width="2.3" stroke-dasharray="6 9"/>
+  <g transform="translate(0 84)">
+    <use href="#edge" fill="#895fff"/>
+    <use href="#shade" fill="#6038d7" stroke-width="2.2"/>
+    <use href="#shade" fill="url(#hatch)" stroke="none" opacity=".5"/>
+    <use href="#sheet" fill="#b5a2ff"/>
+    <use href="#lights"/>
+    <path d="m230 320 42 21" stroke-width="4.5"/>
+  </g>
+  <g transform="translate(0 42)">
+    <use href="#edge" fill="#fffdf5"/>
+    <use href="#shade" fill="#ada1eb" stroke-width="2.2"/>
+    <use href="#sheet" fill="#e3dbff"/>
+    <use href="#lights"/>
+    <path d="m230 320 42 21" stroke-width="4.5"/>
+  </g>
+  <use href="#edge" fill="#f9f6ff"/>
+  <use href="#shade" fill="#b5a2ff" stroke-width="2.2"/>
+  <use href="#sheet" fill="#fffefb"/>
+  <use href="#lights"/>
+  <path d="m230 320 42 21" stroke-width="4.5"/>
+  <g clip-path="url(#top)">
+    <path d="M204 141 456 267 530 230 278 104Z" fill="#8e71ff" stroke="none"/>
+    <path d="M107 206 339 322 389 297 157 181Z" fill="#efebff" stroke="none"/>
+    <path d="m212 152 230 115M164 176l229 115m-278-90 230 115M122 258l207-104M184 289l207-104M242 318l207-104" stroke-width="2.4"/>
+    <g stroke-width="6">
+      <path d="m258 142 26 13m30 15 34 17m24 12 24 12m32 16 29 14" stroke="#fffefc"/>
+      <path d="m200 164 21 10m-66 12 29 14m-76 10 19 10m129-28 22 11m-63 15 18 9m-63 15 26 13m35 17 13 6" stroke-width="5.5"/>
+    </g>
+  </g>
+  <use href="#sheet"/>
+  <g transform="rotate(-10 140 112)">
+    <rect x="53" y="58" width="167" height="107" rx="12" fill="#1a1825"/>
+    <rect x="48" y="51" width="167" height="107" rx="12" fill="#fffefa"/>
+    <path d="M48 75V63Q48 51 60 51H203Q215 51 215 63V75Z" fill="#b6a2ff"/>
+    <g fill="#1a1825" stroke="none">
+      <circle cx="63" cy="63.3" r="3.25"/><circle cx="75" cy="63.3" r="3.25"/><circle cx="87" cy="63.3" r="3.25"/>
+    </g>
+    <path d="M77 94 63 107 77 120M107 94l14 13-14 13M98 91l-11 32" stroke="#6442dd" stroke-width="5.5"/>
+    <path d="M138 99h40m-40 14h57m-129 24h38m11 0h52" stroke-width="5"/>
+  </g>
+  <g transform="rotate(-6 364 215)">
+    <g transform="rotate(-41 364 215)">
+      <rect x="349" y="294" width="30" height="63" rx="4" fill="#e4ddff" stroke-width="3.4"/>
+      <path d="M349 299h30v34h-30z" fill="#1a1825"/>
+      <rect x="337" y="333" width="54" height="136" rx="21" fill="#1a1825"/>
+      <rect x="337" y="328" width="54" height="132" rx="19" fill="#7046ed"/>
+      <path d="M377 331Q391 335 391 349V441Q391 460 371 460H363Q379 457 379 440V352Q379 341 377 331Z" fill="#4623a8" stroke="none"/>
+      <path d="M348 363v62" stroke="#cfbfff" stroke-width="4.8"/>
+      <path d="M337 346Q337 328 355 328H373Q391 328 391 346V352H337Z" fill="#ffdb62"/>
+      <path d="M348 339h12" stroke="#fff5bf" stroke-width="4.2"/>
+    </g>
+    <circle cx="358" cy="223" r="112" fill="#251a4a" stroke-width="3.5"/>
+    <circle cx="365" cy="213" r="112" fill="#8964fc" stroke-width="3.5"/>
+    <path d="M274 168A101 101 0 0 1 377 112" stroke="#dcd3ff" stroke-width="5.5"/>
+    <path d="M390 114l7 2" stroke="#dcd3ff" stroke-width="5.5"/>
+    <circle cx="365" cy="213" r="91" fill="#272134" stroke-width="3.4"/>
+    <circle cx="362" cy="218" r="87" fill="#fff2c1" stroke-width="2.7"/>
+    <path d="M276 220a86 86 0 0 1 144-66L297 274a84 84 0 0 1-21-54Z" fill="#fff9df" stroke="none"/>
+    <path d="M298 188q13-28 43-36M292 207l1-5" stroke="white" stroke-width="8"/>
+    <path d="M392 286q25-11 35-33" stroke="white" stroke-width="5"/>
+    <g transform="rotate(-5 363 218)" stroke-width="2.8">
+      <path d="M318 196h50l17-24h18l-17 24h22v15h-33l-11 16h44v15h-54l-17 24h-19l17-24h-17v-15h28l11-16h-39Z" fill="#ffca40" transform="translate(1 3)"/>
+      <path d="M318 194h50l17-24h18l-17 24h22v15h-33l-11 16h44v15h-54l-17 24h-19l17-24h-17v-15h28l11-16h-39Z" fill="#1a1825"/>
+    </g>
+  </g>
+  <use href="#star" transform="translate(478 57) scale(1.04)" fill="#ffda58"/>
+  <use href="#star" transform="translate(109 404) scale(1.1)" fill="#ffda58"/>
+  <use href="#star" transform="translate(539 246) scale(.86)" fill="#a58bff"/>
+  <use href="#glint" transform="translate(257 58)"/>
+  <use href="#glint" transform="translate(72 383) scale(.86)"/>
+  <use href="#glint" transform="translate(559 80) scale(.77)"/>
+  <path d="m513 376 9 22m12-36 17 14m-4-34 25 5" stroke-width="3.8" transform="translate(0 40)"/>
+</svg>

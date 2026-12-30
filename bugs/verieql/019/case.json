@@ -1,0 +1,94 @@
+{
+  "example_id": "verieql/019",
+  "checker": "veriEQL",
+  "family_id": "019_verieql_nullif_left_literal_null_fold",
+  "kind": "source_patch",
+  "case": {
+    "id": "catalog_nullif_left_null_count_boundary_001__mysql",
+    "workload": "main",
+    "label": "EQ",
+    "C": {
+      "tables": {
+        "T": {
+          "columns": {
+            "aux": {
+              "nullable": true,
+              "type": "INT"
+            },
+            "id": {
+              "nullable": false,
+              "type": "INT"
+            },
+            "info": {
+              "nullable": true,
+              "type": "VARCHAR(16)"
+            },
+            "val": {
+              "nullable": true,
+              "type": "INT"
+            }
+          },
+          "primary_key": [
+            "id"
+          ]
+        }
+      },
+      "domains": {
+        "T.id": [
+          0,
+          1
+        ],
+        "T.val": [
+          -1,
+          0,
+          1,
+          null
+        ],
+        "T.aux": [
+          0,
+          1,
+          null
+        ],
+        "T.info": [
+          "a",
+          "b",
+          null
+        ]
+      },
+      "max_rows": {
+        "T": 2
+      }
+    },
+    "sql": [
+      "SELECT COUNT(NULLIF(NULL, val)) FROM T",
+      "SELECT COUNT(NULL) FROM T"
+    ],
+    "dialect": "mysql",
+    "target_class": "count_nullif_boundary",
+    "features": [
+      "aggregation",
+      "case_expression",
+      "null",
+      "semantic_template"
+    ]
+  },
+  "certification": {
+    "instances_checked": 1369,
+    "witness": null
+  },
+  "original": {
+    "status": "NEQ",
+    "category": "Wrong"
+  },
+  "patched": {
+    "status": "EQ",
+    "category": "Correct"
+  },
+  "family_label": "SQL semantic-modeling gap",
+  "rationale": "Folding NULLIF with a NULL left operand changes the replay outcome. The shared underlying issue is COUNT of a NULL literal. The patch does not fix COUNT in general.",
+  "patch": "patches/019_verieql_nullif_left_literal_null_fold.patch",
+  "attribution": {
+    "status": "EQ",
+    "category": "correct"
+  }
+}
